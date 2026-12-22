@@ -48,7 +48,7 @@ jobs:
           echo "VERSION_NAME=$VERSION" >> "$GITHUB_ENV"
 
       - name: Build release APK and AAB
-        run: ./gradlew :app:assembleRelease :app:bundleRelease
+        run: .github/scripts/gradle.sh :app:assembleRelease :app:bundleRelease
         env:
           VERSION_CODE: ${{ github.run_number }}
           RELEASE_KEYSTORE_FILE: ${{ runner.temp }}/release.keystore

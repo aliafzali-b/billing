@@ -31,7 +31,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
 
       - name: Build debug APK
-        run: ./gradlew :app:assembleDebug
+        run: .github/scripts/gradle.sh :app:assembleDebug
         env:
           VERSION_CODE: ${{ github.run_number }}
 
