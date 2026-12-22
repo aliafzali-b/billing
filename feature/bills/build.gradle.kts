@@ -4,6 +4,7 @@ plugins {
 
 dependencies {
     implementation(project(":core:designsystem"))
+    implementation(project(":core:googleauth"))
     implementation(project(":shared:domain"))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cards_title">Bank cards</string>
+    <string name="cards_back">Back</string>
+    <string name="cards_add">Add card</string>
+    <string name="cards_edit_title">Card</string>
+    <string name="cards_cancel">Cancel</string>
+    <string name="cards_save">Save</string>
+    <string name="cards_delete">Delete card</string>
+    <string name="cards_name">Card name</string>
+    <string name="cards_match_text">Text in every SMS of this card</string>
+    <string name="cards_match_text_help">Optional. Use it when two cards share a sender, for example the last digits of the account.</string>
+    <string name="cards_sender">Sender number or name</string>
+    <string name="cards_contains">SMS contains</string>
+    <string name="cards_amount_after">Text before the amount</string>
+    <string name="cards_amount_after_help">Optional. When empty, the first number after the text above is the amount.</string>
+    <string name="cards_add_template">Add template</string>
+    <string name="cards_remove_template">Remove template</string>
+    <string name="cards_test_title">Try the templates</string>
+    <string name="cards_test_sms">Paste a sample SMS</string>
+    <string name="cards_test_no_match">No template matches this SMS.</string>
+</resources>

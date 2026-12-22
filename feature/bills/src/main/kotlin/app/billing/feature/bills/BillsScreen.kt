@@ -3,7 +3,9 @@ package app.billing.feature.bills
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -13,53 +15,86 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.billing.core.designsystem.label
+import app.billing.core.googleauth.rememberSheetAccessLauncher
 import app.billing.shared.domain.Bill
-import app.billing.shared.domain.Money
 import org.koin.compose.viewmodel.koinViewModel
-import java.math.BigDecimal
 import java.text.DateFormat
 import java.util.Date
 
 @Composable
-fun BillsRoute() {
+fun BillsRoute(onManageCards: () -> Unit) {
     val viewModel = koinViewModel<BillsViewModel>()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val permission = rememberLauncherForActivityResult(RequestPermission(), viewModel::onPermissionResult)
+    val smsPermission = rememberLauncherForActivityResult(RequestPermission(), viewModel::onSmsPermissionResult)
+    val requestSheetAccess = rememberSheetAccessLauncher(viewModel::onSheetAccessResult)
 
-    // When the permission is already granted, the launcher reports that without showing a dialog.
-    BillsScreen(state = state, onScan = { permission.launch(Manifest.permission.READ_SMS) })
+    BillsScreen(
+        state = state,
+        onManageCards = onManageCards,
+        // When the permission is already granted, the launcher reports that without showing a dialog.
+        onScan = { smsPermission.launch(Manifest.permission.READ_SMS) },
+        onSend = requestSheetAccess,
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun BillsScreen(state: BillsUiState, onScan: () -> Unit) {
+private fun BillsScreen(
+    state: BillsUiState,
+    onManageCards: () -> Unit,
+    onScan: () -> Unit,
+    onSend: () -> Unit,
+) {
     Scaffold(
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.bills_title)) }) },
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.bills_title)) },
+                actions = {
+                    TextButton(onClick = onManageCards) { Text(stringResource(R.string.bills_manage_cards)) }
+                },
+            )
+        },
     ) { innerPadding ->
         Column(Modifier.fillMaxSize().padding(innerPadding)) {
-            val scanning = state.scan == ScanState.Running
-            Button(
-                onClick = onScan,
-                enabled = !scanning,
+            Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text(stringResource(if (scanning) R.string.bills_scanning else R.string.bills_scan))
+                Button(
+                    onClick = onScan,
+                    enabled = state.hasCards && !state.status.isBusy,
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text(stringResource(R.string.bills_scan))
+                }
+                OutlinedButton(
+                    onClick = onSend,
+                    enabled = state.bills.isNotEmpty() && !state.status.isBusy,
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text(stringResource(R.string.bills_send))
+                }
             }
 
-            scanMessage(state.scan)?.let { Text(it, Modifier.padding(16.dp)) }
+            StatusMessage(state.status)
 
             if (state.bills.isEmpty()) {
-                Text(stringResource(R.string.bills_empty), Modifier.padding(16.dp))
+                val hint = if (state.hasCards) R.string.bills_empty else R.string.bills_no_cards
+                Text(stringResource(hint), Modifier.padding(16.dp))
             } else {
                 LazyColumn {
                     items(state.bills, key = Bill::id) { bill ->
@@ -73,24 +108,42 @@ private fun BillsScreen(state: BillsUiState, onScan: () -> Unit) {
 }
 
 @Composable
-private fun scanMessage(scan: ScanState): String? = when (scan) {
-    ScanState.Idle, ScanState.Running -> null
-    ScanState.PermissionDenied -> stringResource(R.string.bills_permission_denied)
-    ScanState.Failed -> stringResource(R.string.bills_scan_failed)
-    is ScanState.Finished -> pluralStringResource(R.plurals.bills_found, scan.newBills, scan.newBills)
+private fun StatusMessage(status: Status) {
+    val text = when (status) {
+        Status.Idle -> return
+        Status.Scanning -> stringResource(R.string.bills_scanning)
+        Status.Sending -> stringResource(R.string.bills_sending)
+        Status.SmsPermissionDenied -> stringResource(R.string.bills_permission_denied)
+        Status.ScanFailed -> stringResource(R.string.bills_scan_failed)
+        Status.GoogleSignInNeeded -> stringResource(R.string.bills_sign_in_needed)
+        Status.GoogleSignInFailed -> stringResource(R.string.bills_sign_in_failed)
+        Status.Offline -> stringResource(R.string.bills_offline)
+        Status.SendFailed -> stringResource(R.string.bills_send_failed)
+        is Status.Scanned -> pluralStringResource(R.plurals.bills_found, status.newBills, status.newBills)
+        is Status.Sent -> pluralStringResource(R.plurals.bills_sent, status.bills, status.bills)
+    }
+    Text(text, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+
+    if (status is Status.Sent) {
+        val uriHandler = LocalUriHandler.current
+        TextButton(onClick = { uriHandler.openUri(status.sheetUrl) }) {
+            Text(stringResource(R.string.bills_open_sheet))
+        }
+    }
 }
 
 @Composable
 private fun BillRow(bill: Bill) {
     Column(Modifier.fillMaxWidth().padding(16.dp)) {
-        Text(bill.amount.formatted(), style = MaterialTheme.typography.titleMedium)
-        Text(bill.sender)
         Text(
-            text = DateFormat.getDateInstance().format(Date(bill.receivedAtEpochMillis)),
+            text = "${bill.type.label()}: ${bill.amount.toDecimalString()} ${bill.amount.currency.label()}",
+            style = MaterialTheme.typography.titleMedium,
+        )
+        Text(bill.cardName.ifEmpty { bill.sender })
+        Text(
+            text = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
+                .format(Date(bill.receivedAtEpochMillis)),
             style = MaterialTheme.typography.bodySmall,
         )
     }
 }
-
-internal fun Money.formatted(): String =
-    "${BigDecimal.valueOf(minorUnits, currency.fractionDigits).toPlainString()} ${currency.name}"

@@ -1,7 +1,8 @@
 # Billing
 
-Android app that reads SMS messages, finds bills in them and will store the billing data in a Google Sheet.
-The Google Sheets part is not built yet. See `README.md` for the module table and release setup.
+Android app for several users. It finds bank transactions in SMS messages with templates that the user defines
+per bank card, and sends them to a Google Sheet in that user's own account. In code a transaction is a `Bill`.
+See `README.md` for the module table, Google setup and release setup.
 
 ## Environment
 
@@ -24,7 +25,7 @@ The Google Sheets part is not built yet. See `README.md` for the module table an
 
 - `shared:*` is Kotlin Multiplatform. Android code goes only in `androidMain`, `core:*`, `feature:*` or `app`.
 - `shared:domain` has no Android, Room, Ktor or Koin dependency.
-- Features depend on `shared:domain` and `core:designsystem`, never on each other or on the data and database modules.
+- Features depend on `shared:domain` and `core:*`, never on each other or on the data and database modules.
 - Keep domain models, database entities and API models separate. Map between them in `shared:data`.
 - The UI reads from Room. Anything imported or synced is written to Room first.
 - Use constructor injection. Only Koin module files and `BillingApplication` may use Koin, plus `koinViewModel()` in route composables.
@@ -36,8 +37,10 @@ The Google Sheets part is not built yet. See `README.md` for the module table an
 - Store money as `Money` (whole minor units plus currency). Never use `Double` or `Float`.
 - Bill IDs come from the SMS content, so repeated imports must not create duplicates. Do not change how they are calculated.
 - Never log, upload or store full SMS text. Do not put real messages in tests; anonymise them first.
-- Every new SMS format needs a test in `KeywordBillParserTest`, including a message that must not match.
-- User-visible text goes in `strings.xml`.
+- SMS rules belong to the user's templates, not to code. Parser changes need a test in `TemplateBillParserTest`, including a message that must not match.
+- User-visible text goes in `strings.xml`, in English (`values`) and Persian (`values-fa`).
+- Send sheet values with `RAW`, and keep the ID column first. It prevents duplicates.
+- Request only the `drive.file` Google scope.
 - Versions live only in `gradle/libs.versions.toml`. Update AGP, Kotlin and KSP together.
 - Shared Gradle configuration lives in `build-logic`.
 - When the database version increases, commit the schema files from the CI artifact and add a migration with a test.

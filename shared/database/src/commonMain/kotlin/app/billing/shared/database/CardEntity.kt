@@ -1,0 +1,41 @@
+package app.billing.shared.database
+
+import androidx.room3.Embedded
+import androidx.room3.Entity
+import androidx.room3.ForeignKey
+import androidx.room3.PrimaryKey
+import androidx.room3.Relation
+
+@Entity(tableName = "cards")
+data class CardEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long,
+    val name: String,
+    val matchText: String,
+    val currencyCode: String,
+)
+
+@Entity(
+    tableName = "templates",
+    primaryKeys = ["cardId", "position"],
+    foreignKeys = [
+        ForeignKey(
+            entity = CardEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["cardId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+)
+data class TemplateEntity(
+    val cardId: Long,
+    val position: Int,
+    val sender: String,
+    val containsText: String,
+    val amountAfter: String,
+    val type: String,
+)
+
+data class CardWithTemplates(
+    @Embedded val card: CardEntity,
+    @Relation(parentColumn = "id", entityColumn = "cardId") val templates: List<TemplateEntity>,
+)

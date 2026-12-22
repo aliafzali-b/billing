@@ -14,15 +14,22 @@ class BillDaoTest {
     @AfterTest
     fun close() = database.close()
 
-    private fun bill(id: String, at: Long) = BillEntity(id, "ACME", 500, "USD", at)
+    private fun bill(id: String, at: Long, amount: Long = 500) = BillEntity(id, "ACME", amount, "USD", at)
 
     @Test
-    fun ignoresStoredBillsAndReturnsNewestFirst() = runTest {
-        dao.insertNew(listOf(bill("a", at = 1)))
-
-        val rowIds = dao.insertNew(listOf(bill("a", at = 1), bill("b", at = 2)))
-
-        assertEquals(listOf(true, false), rowIds.map { it == -1L })
+    fun countsOnlyNewBillsAndReturnsNewestFirst() = runTest {
+        assertEquals(1, dao.save(listOf(bill("a", at = 1))))
+        assertEquals(1, dao.save(listOf(bill("a", at = 1), bill("b", at = 2))))
         assertEquals(listOf("b", "a"), dao.observeAll().first().map { it.id })
+    }
+
+    @Test
+    fun updatesABillOnlyUntilItIsSent() = runTest {
+        dao.save(listOf(bill("a", at = 1)))
+        dao.save(listOf(bill("a", at = 1, amount = 600)))
+        database.sheetDao().markSent(listOf("a"))
+        dao.save(listOf(bill("a", at = 1, amount = 700)))
+
+        assertEquals(600, dao.observeAll().first().single().amountMinorUnits)
     }
 }

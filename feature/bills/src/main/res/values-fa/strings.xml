@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bills_title">تراکنش‌ها</string>
+    <string name="bills_manage_cards">کارت‌ها</string>
+    <string name="bills_scan">بررسی پیامک‌ها</string>
+    <string name="bills_send">ارسال به شیت</string>
+    <string name="bills_scanning">در حال بررسی…</string>
+    <string name="bills_sending">در حال ارسال…</string>
+    <string name="bills_no_cards">اول یک کارت بانکی و قالب پیامک‌هایش را اضافه کنید.</string>
+    <string name="bills_empty">هنوز چیزی نیست. پیامک‌ها را بررسی کنید تا تراکنش‌های ۹۰ روز اخیر پیدا شوند.</string>
+    <string name="bills_permission_denied">برای پیدا کردن تراکنش‌ها مجوز پیامک لازم است. می‌توانید آن را در تنظیمات برنامه فعال کنید.</string>
+    <string name="bills_scan_failed">بررسی پیامک‌ها انجام نشد. دوباره تلاش کنید.</string>
+    <string name="bills_sign_in_needed">برای ارسال تراکنش‌ها به شیت، وارد حساب گوگل شوید و اجازهٔ دسترسی بدهید.</string>
+    <string name="bills_sign_in_failed">ورود به گوگل انجام نشد. بعداً دوباره تلاش کنید.</string>
+    <string name="bills_offline">ارتباط با گوگل برقرار نشد. اینترنت را بررسی کنید و دوباره بفرستید.</string>
+    <string name="bills_send_failed">تراکنش‌ها ارسال نشدند، ولی روی گوشی ذخیره هستند.</string>
+    <string name="bills_open_sheet">باز کردن شیت</string>
+    <plurals name="bills_found">
+        <item quantity="one">%d تراکنش جدید پیدا شد</item>
+        <item quantity="other">%d تراکنش جدید پیدا شد</item>
+    </plurals>
+    <plurals name="bills_sent">
+        <item quantity="one">%d تراکنش به شیت ارسال شد</item>
+        <item quantity="other">%d تراکنش به شیت ارسال شد</item>
+    </plurals>
+</resources>

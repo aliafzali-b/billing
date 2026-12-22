@@ -1,17 +1,20 @@
 package app.billing.feature.bills
 
+import app.billing.core.googleauth.SheetAccess
 import app.billing.shared.domain.Bill
 import app.billing.shared.domain.BillRepository
-import app.billing.shared.domain.Currency
+import app.billing.shared.domain.BillSheet
+import app.billing.shared.domain.Card
+import app.billing.shared.domain.CardRepository
 import app.billing.shared.domain.ImportBillsFromSms
-import app.billing.shared.domain.KeywordBillParser
-import app.billing.shared.domain.Money
+import app.billing.shared.domain.SendResult
 import app.billing.shared.domain.SmsMessage
 import app.billing.shared.domain.SmsSource
+import app.billing.shared.domain.SmsTemplate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -24,18 +27,34 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class BillsViewModelTest {
 
-    private object EmptyRepository : BillRepository {
-        override fun observeBills() = MutableStateFlow(emptyList<Bill>())
-        override suspend fun addNew(bills: List<Bill>) = bills.size
+    private object Bills : BillRepository {
+        override fun observeBills() = flowOf(emptyList<Bill>())
+        override suspend fun save(bills: List<Bill>) = bills.size
     }
 
-    private fun viewModel(source: SmsSource) = BillsViewModel(
-        EmptyRepository,
-        ImportBillsFromSms(source, KeywordBillParser(), EmptyRepository),
-    )
+    private object Cards : CardRepository {
+        override fun observeCards() =
+            flowOf(listOf(Card(1, "Main", templates = listOf(SmsTemplate("BANK", "paid")))))
 
-    private suspend fun BillsViewModel.finishedScan() =
-        uiState.first { it.scan != ScanState.Idle && it.scan != ScanState.Running }.scan
+        override suspend fun save(card: Card) = Unit
+        override suspend fun delete(cardId: Long) = Unit
+    }
+
+    private fun viewModel(
+        readSms: () -> List<SmsMessage> = { emptyList() },
+        send: () -> SendResult = { SendResult.Failed },
+    ): BillsViewModel {
+        val source = object : SmsSource {
+            override suspend fun readSince(epochMillis: Long) = readSms()
+        }
+        val sheet = object : BillSheet {
+            override suspend fun sendNew() = send()
+        }
+        return BillsViewModel(Bills, Cards, ImportBillsFromSms(source, Cards, Bills), sheet)
+    }
+
+    private suspend fun BillsViewModel.finalStatus() =
+        uiState.first { it.status != Status.Idle && !it.status.isBusy }.status
 
     @Before
     fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -43,34 +62,39 @@ class BillsViewModelTest {
     @After
     fun tearDown() = Dispatchers.resetMain()
 
-    private class FakeSmsSource(private val read: () -> List<SmsMessage>) : SmsSource {
-        override suspend fun readSince(epochMillis: Long) = read()
-    }
-
     @Test
     fun reportsNumberOfNewBills() = runTest {
-        val viewModel = viewModel(FakeSmsSource { listOf(SmsMessage("ACME", "Bill USD 5", 1)) })
-        viewModel.onPermissionResult(granted = true)
-        assertEquals(ScanState.Finished(1), viewModel.finishedScan())
+        val viewModel = viewModel(readSms = { listOf(SmsMessage("BANK", "paid 5", 1)) })
+        viewModel.onSmsPermissionResult(granted = true)
+        assertEquals(Status.Scanned(1), viewModel.finalStatus())
     }
 
     @Test
-    fun reportsDeniedPermission() = runTest {
-        val viewModel = viewModel(FakeSmsSource { emptyList() })
-        viewModel.onPermissionResult(granted = false)
-        assertEquals(ScanState.PermissionDenied, viewModel.finishedScan())
+    fun reportsDeniedOrRevokedSmsPermission() = runTest {
+        val denied = viewModel()
+        denied.onSmsPermissionResult(granted = false)
+        assertEquals(Status.SmsPermissionDenied, denied.finalStatus())
+
+        val revoked = viewModel(readSms = { throw SecurityException() })
+        revoked.onSmsPermissionResult(granted = true)
+        assertEquals(Status.SmsPermissionDenied, revoked.finalStatus())
     }
 
     @Test
-    fun reportsPermissionRevokedDuringScan() = runTest {
-        val viewModel = viewModel(FakeSmsSource { throw SecurityException() })
-        viewModel.onPermissionResult(granted = true)
-        assertEquals(ScanState.PermissionDenied, viewModel.finishedScan())
+    fun sendsOnlyAfterAccessIsGranted() = runTest {
+        val denied = viewModel(send = { error("must not send") })
+        denied.onSheetAccessResult(SheetAccess.DENIED)
+        assertEquals(Status.GoogleSignInNeeded, denied.finalStatus())
+
+        val granted = viewModel(send = { SendResult.Success(2, "url") })
+        granted.onSheetAccessResult(SheetAccess.GRANTED)
+        assertEquals(Status.Sent(2, "url"), granted.finalStatus())
     }
 
     @Test
-    fun formatsMoneyWithoutRounding() {
-        assertEquals("12.50 USD", Money(1250, Currency.USD).formatted())
-        assertEquals("1500000 IRR", Money(1_500_000, Currency.IRR).formatted())
+    fun unexpectedErrorsBecomeAFailedStatus() = runTest {
+        val viewModel = viewModel(send = { error("boom") })
+        viewModel.onSheetAccessResult(SheetAccess.GRANTED)
+        assertEquals(Status.SendFailed, viewModel.finalStatus())
     }
 }

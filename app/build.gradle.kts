@@ -52,10 +52,13 @@ android {
 
 dependencies {
     implementation(project(":core:designsystem"))
+    implementation(project(":core:googleauth"))
     implementation(project(":core:sms"))
     implementation(project(":feature:bills"))
+    implementation(project(":feature:cards"))
     implementation(project(":shared:di"))
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.navigation3)
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)
     implementation(libs.koin.android)

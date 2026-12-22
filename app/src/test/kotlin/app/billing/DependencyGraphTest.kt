@@ -7,6 +7,6 @@ import org.koin.test.verify.verify
 class DependencyGraphTest {
     @Test
     fun everyDependencyIsProvided() {
-        appModule.verify(extraTypes = listOf(Context::class))
+        appModule.verify(extraTypes = listOf(Context::class, Long::class))
     }
 }

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="type_deposit">واریز</string>
+    <string name="type_withdrawal">برداشت</string>
+    <string name="type_purchase">خرید</string>
+    <string name="type_transfer">انتقال</string>
+    <string name="type_bill_payment">پرداخت قبض</string>
+    <string name="type_other">سایر</string>
+    <string name="currency_rial">ریال</string>
+    <string name="currency_toman">تومان</string>
+</resources>

@@ -5,6 +5,9 @@ import kotlinx.coroutines.flow.Flow
 interface BillRepository {
     fun observeBills(): Flow<List<Bill>>
 
-    /** Stores bills that are not stored yet and returns how many were new. */
-    suspend fun addNew(bills: List<Bill>): Int
+    /**
+     * Stores bills and returns how many were new. A stored bill is updated until it has been sent, so
+     * correcting a template and scanning again fixes earlier results.
+     */
+    suspend fun save(bills: List<Bill>): Int
 }

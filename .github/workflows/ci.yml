@@ -35,6 +35,10 @@ jobs:
         env:
           VERSION_CODE: ${{ github.run_number }}
 
+      # Finds missing R8 rules early. The result is unsigned and is not uploaded.
+      - name: Check that a release can be built
+        run: .github/scripts/gradle.sh :app:assembleRelease
+
       - uses: actions/upload-artifact@v7
         with:
           name: debug-apk

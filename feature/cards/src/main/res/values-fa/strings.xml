@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cards_title">کارت‌های بانکی</string>
+    <string name="cards_back">بازگشت</string>
+    <string name="cards_add">افزودن کارت</string>
+    <string name="cards_edit_title">کارت</string>
+    <string name="cards_cancel">انصراف</string>
+    <string name="cards_save">ذخیره</string>
+    <string name="cards_delete">حذف کارت</string>
+    <string name="cards_name">نام کارت</string>
+    <string name="cards_match_text">متنی که در همهٔ پیامک‌های این کارت هست</string>
+    <string name="cards_match_text_help">اختیاری. وقتی دو کارت از یک سرشماره پیامک دارند، مثلاً رقم‌های آخر حساب را بنویسید.</string>
+    <string name="cards_sender">سرشماره یا نام فرستنده</string>
+    <string name="cards_contains">پیامک شامل این متن باشد</string>
+    <string name="cards_amount_after">متن قبل از مبلغ</string>
+    <string name="cards_amount_after_help">اختیاری. اگر خالی باشد، اولین عدد بعد از متن بالا مبلغ حساب می‌شود.</string>
+    <string name="cards_add_template">افزودن قالب</string>
+    <string name="cards_remove_template">حذف قالب</string>
+    <string name="cards_test_title">آزمایش قالب‌ها</string>
+    <string name="cards_test_sms">یک نمونه پیامک را اینجا بچسبانید</string>
+    <string name="cards_test_no_match">این پیامک با هیچ قالبی جور نیست.</string>
+</resources>

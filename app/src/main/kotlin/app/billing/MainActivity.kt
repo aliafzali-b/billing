@@ -5,12 +5,16 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import app.billing.core.designsystem.BillingTheme
 import app.billing.feature.bills.BillsRoute
+import app.billing.feature.cards.CardEditorRoute
+import app.billing.feature.cards.CardsRoute
 import kotlinx.serialization.Serializable
 
 class MainActivity : ComponentActivity() {
@@ -26,15 +30,32 @@ class MainActivity : ComponentActivity() {
 @Serializable
 private data object BillsKey : NavKey
 
+@Serializable
+private data object CardsKey : NavKey
+
+@Serializable
+private data class CardEditorKey(val cardId: Long) : NavKey
+
 @Composable
 private fun BillingNavigation() {
     val backStack = rememberNavBackStack(BillsKey)
+    // The first screen must stay, even when the user taps "Back" twice quickly.
+    val goBack: () -> Unit = { if (backStack.size > 1) backStack.removeAt(backStack.lastIndex) }
     NavDisplay(
         backStack = backStack,
-        onBack = { backStack.removeLastOrNull() },
+        onBack = goBack,
+        // Gives each screen its own ViewModels, so an abandoned card edit is forgotten.
+        entryDecorators = listOf(
+            rememberSaveableStateHolderNavEntryDecorator(),
+            rememberViewModelStoreNavEntryDecorator(),
+        ),
         entryProvider = { key ->
             when (key) {
-                is BillsKey -> NavEntry(key) { BillsRoute() }
+                is BillsKey -> NavEntry(key) { BillsRoute(onManageCards = { backStack.add(CardsKey) }) }
+                is CardsKey -> NavEntry(key) {
+                    CardsRoute(onBack = goBack, onEditCard = { cardId -> backStack.add(CardEditorKey(cardId)) })
+                }
+                is CardEditorKey -> NavEntry(key) { CardEditorRoute(key.cardId, onDone = goBack) }
                 else -> error("Unknown destination: $key")
             }
         },

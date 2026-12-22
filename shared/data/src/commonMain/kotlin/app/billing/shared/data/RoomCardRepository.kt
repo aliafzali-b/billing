@@ -1,0 +1,46 @@
+package app.billing.shared.data
+
+import app.billing.shared.database.BillingDatabase
+import app.billing.shared.database.CardEntity
+import app.billing.shared.database.CardWithTemplates
+import app.billing.shared.database.TemplateEntity
+import app.billing.shared.domain.Card
+import app.billing.shared.domain.CardRepository
+import app.billing.shared.domain.Currency
+import app.billing.shared.domain.SmsTemplate
+import app.billing.shared.domain.TransactionType
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+
+class RoomCardRepository(database: BillingDatabase) : CardRepository {
+    private val dao = database.cardDao()
+
+    override fun observeCards(): Flow<List<Card>> =
+        dao.observeAll().map { cards -> cards.map(CardWithTemplates::toDomain) }
+
+    override suspend fun save(card: Card) = dao.save(
+        card = CardEntity(card.id, card.name, card.matchText, card.currency.name),
+        templates = card.templates.mapIndexed { position, template ->
+            TemplateEntity(
+                cardId = card.id,
+                position = position,
+                sender = template.sender,
+                containsText = template.containsText,
+                amountAfter = template.amountAfter,
+                type = template.type.name,
+            )
+        },
+    )
+
+    override suspend fun delete(cardId: Long) = dao.delete(cardId)
+}
+
+private fun CardWithTemplates.toDomain() = Card(
+    id = card.id,
+    name = card.name,
+    matchText = card.matchText,
+    currency = Currency.valueOf(card.currencyCode),
+    templates = templates.sortedBy { it.position }.map {
+        SmsTemplate(it.sender, it.containsText, it.amountAfter, TransactionType.valueOf(it.type))
+    },
+)

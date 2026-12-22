@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="type_deposit">Deposit</string>
+    <string name="type_withdrawal">Withdrawal</string>
+    <string name="type_purchase">Purchase</string>
+    <string name="type_transfer">Transfer</string>
+    <string name="type_bill_payment">Bill payment</string>
+    <string name="type_other">Other</string>
+    <string name="currency_rial">Rial</string>
+    <string name="currency_toman">Toman</string>
+</resources>
