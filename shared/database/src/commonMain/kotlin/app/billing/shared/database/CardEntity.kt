@@ -37,5 +37,6 @@ data class TemplateEntity(
 
 data class CardWithTemplates(
     @Embedded val card: CardEntity,
-    @Relation(parentColumn = "id", entityColumn = "cardId") val templates: List<TemplateEntity>,
+    @Relation(parentColumns = ["id"], entityColumns = ["cardId"])
+    val templates: List<TemplateEntity>,
 )
