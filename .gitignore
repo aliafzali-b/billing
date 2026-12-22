@@ -1,0 +1,12 @@
+.gradle/
+.kotlin/
+build/
+local.properties
+.idea/
+*.iml
+.DS_Store
+
+# Signing keys must never be committed. The shared debug key is the only exception.
+*.jks
+*.keystore
+!app/debug.keystore

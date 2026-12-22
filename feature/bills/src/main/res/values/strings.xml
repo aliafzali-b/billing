@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bills_title">Bills</string>
+    <string name="bills_scan">Scan SMS</string>
+    <string name="bills_scanning">Scanning…</string>
+    <string name="bills_empty">No bills yet. Scan your SMS inbox to find bills from the last 90 days.</string>
+    <string name="bills_permission_denied">SMS permission is needed to find bills. You can allow it in the app\'s system settings.</string>
+    <string name="bills_scan_failed">The SMS inbox could not be scanned. Please try again.</string>
+    <plurals name="bills_found">
+        <item quantity="one">%d new bill found</item>
+        <item quantity="other">%d new bills found</item>
+    </plurals>
+</resources>

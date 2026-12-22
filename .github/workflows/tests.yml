@@ -1,0 +1,52 @@
+name: Tests
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests and lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Shared tests (domain, database)
+        run: ./gradlew jvmTest --continue
+
+      - name: Android unit tests
+        run: ./gradlew testDebugUnitTest --continue
+
+      - name: Android lint
+        run: ./gradlew :app:lintDebug
+
+      - name: Check that the domain still compiles for iOS
+        run: ./gradlew :shared:domain:compileKotlinIosArm64
+
+      - name: Upload test and lint reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-reports
+          path: |
+            **/build/reports/
+            **/build/test-results/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      # Commit these files: Room needs them to test future database migrations.
+      - name: Upload database schemas
+        uses: actions/upload-artifact@v7
+        with:
+          name: room-schemas
+          path: shared/database/schemas/
+          if-no-files-found: warn
+          retention-days: 14

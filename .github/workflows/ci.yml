@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+
+  debug-apk:
+    name: Debug APK
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Build debug APK
+        run: ./gradlew :app:assembleDebug
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
+
+  summary:
+    name: Summary
+    needs: [tests, debug-apk]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Report result
+        env:
+          TESTS: ${{ needs.tests.result }}
+          BUILD: ${{ needs.debug-apk.result }}
+        run: |
+          {
+            echo "| Step | Result |"
+            echo "|---|---|"
+            echo "| Tests and lint | $TESTS |"
+            echo "| Debug APK | $BUILD |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$TESTS" != success ]; then
+            echo "::error::Tests or lint: $TESTS. Open the failed step, or download the test-reports artifact."
+          elif [ "$BUILD" != success ]; then
+            echo "::error::Debug APK build: $BUILD. Open the 'Build debug APK' step for the cause."
+          fi
