@@ -4,7 +4,7 @@ package app.billing.shared.domain
 object SpecialCategory {
     const val SALARY = "حقوق"
 
-    /** Money moved between the user's own cards is neither income nor spending. */
+    /** Money moved between the user's own cards is neither income nor spending, except for the fee. */
     const val OWN_TRANSFER = "انتقال داخلی"
 }
 
@@ -59,22 +59,21 @@ fun dashboardOf(cards: List<Card>, bills: List<Bill>, nowEpochMillis: Long): Das
 private fun periodOf(bills: List<Bill>, today: SolarDate): Period {
     val salary = lastPeriodStart(bills.filter(Bill::isSalary).sortedBy(Bill::receivedAtEpochMillis))
     val start = salary?.let { SolarDate.at(it.receivedAtEpochMillis) } ?: today.copy(day = 1)
-    val (income, spending) = bills
-        .filter {
-            if (salary != null) {
-                it.receivedAtEpochMillis >= salary.receivedAtEpochMillis
-            } else {
-                SolarDate.at(it.receivedAtEpochMillis) >= start
-            }
-        }
-        .filter { it.details.category != SpecialCategory.OWN_TRANSFER }
+    fun isInPeriod(bill: Bill) = if (salary != null) {
+        bill.receivedAtEpochMillis >= salary.receivedAtEpochMillis
+    } else {
+        SolarDate.at(bill.receivedAtEpochMillis) >= start
+    }
+    val (income, spending) = bills.filter { isInPeriod(it) && !it.isOwnTransfer }
         .partition { it.type == TransactionType.DEPOSIT }
+    val transferFees = confirmedTransfers(bills).filter { isInPeriod(it.withdrawal) }
+        .map(OwnTransfer::fee).filter { it.minorUnits > 0 }
     return Period(
         start = start,
         startsWithSalary = salary != null,
         isSalaryOverdue = today.toEpochDay() - start.toEpochDay() > MAX_PERIOD_DAYS,
         income = income.map(Bill::amount).total(),
-        spending = spending.map(Bill::amount).total(),
+        spending = (spending.map(Bill::amount) + transferFees).total(),
     )
 }
 
@@ -88,6 +87,6 @@ private fun daysBetween(first: Bill, second: Bill): Long =
 
 /** The user can mark a salary with the category, a tag, or just by writing the word in the note. */
 val Bill.isSalary: Boolean
-    get() = type == TransactionType.DEPOSIT && details.category != SpecialCategory.OWN_TRANSFER &&
+    get() = type == TransactionType.DEPOSIT && !isOwnTransfer &&
         (details.category == SpecialCategory.SALARY || SpecialCategory.SALARY in details.tags ||
             SpecialCategory.SALARY in details.note.split(' ', '\n', '،', ',', '.', ':'))

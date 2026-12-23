@@ -9,6 +9,12 @@
     <string name="dashboard_permission_title">مجوز پیامک لازم است</string>
     <string name="dashboard_permission_text">موجودی و تراکنش‌ها از پیامک‌های بانک خوانده می‌شوند. اگر پنجرهٔ مجوز باز نشد، آن را در تنظیمات برنامه فعال کنید.</string>
     <string name="dashboard_permission_allow">اجازه می‌دهم</string>
+    <string name="dashboard_transfer_title">انتقال بین کارت‌های خودتان است؟</string>
+    <string name="dashboard_transfer_from">برداشت %1$s از «%2$s»</string>
+    <string name="dashboard_transfer_to">واریز %1$s به «%2$s»</string>
+    <string name="dashboard_transfer_fee">کارمزد: %s</string>
+    <string name="dashboard_transfer_yes">بله</string>
+    <string name="dashboard_transfer_no">نه</string>
     <string name="dashboard_total_balance">موجودی کل</string>
     <string name="dashboard_unknown">نامشخص</string>
     <string name="dashboard_balance_missing">مانده در پیامک‌ها پیدا نشد</string>

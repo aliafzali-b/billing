@@ -44,12 +44,14 @@ import app.billing.shared.domain.Bill
 import app.billing.shared.domain.CardBalance
 import app.billing.shared.domain.Dashboard
 import app.billing.shared.domain.Forecast
+import app.billing.shared.domain.OwnTransfer
 import app.billing.shared.domain.Period
 import app.billing.shared.domain.total
 import org.koin.compose.viewmodel.koinViewModel
 import app.billing.shared.domain.Card as BankCard
 
 private const val SHOWN_GAPS = 3
+private const val SHOWN_TRANSFERS = 3
 
 /** [onEditCard] receives [BankCard.NEW_ID] when the user adds a card. */
 @Composable
@@ -88,6 +90,13 @@ fun DashboardRoute(
             }
             if (current.paymentSuggestions > 0) {
                 item { SuggestionsMessage(current.paymentSuggestions, onOpenInstallments) }
+            }
+            items(current.transferSuggestions.take(SHOWN_TRANSFERS), key = { it.key.toString() }) { transfer ->
+                TransferQuestion(
+                    transfer = transfer,
+                    onConfirm = { viewModel.confirm(transfer) },
+                    onReject = { viewModel.reject(transfer) },
+                )
             }
             if (dashboard.cards.isNotEmpty()) {
                 item { Balances(dashboard, onEditCard) }
@@ -138,6 +147,28 @@ private fun SuggestionsMessage(count: Int, onClick: () -> Unit) {
             text = pluralStringResource(R.plurals.dashboard_payment_suggestions, count, count),
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
         )
+    }
+}
+
+@Composable
+private fun TransferQuestion(transfer: OwnTransfer, onConfirm: () -> Unit, onReject: () -> Unit) {
+    val (withdrawal, deposit) = transfer
+    Section(stringResource(R.string.dashboard_transfer_title)) {
+        Text(stringResource(R.string.dashboard_transfer_from, withdrawal.amount.label(), withdrawal.cardName))
+        Text(stringResource(R.string.dashboard_transfer_to, deposit.amount.label(), deposit.cardName))
+        Text(
+            text = listOfNotNull(
+                formatDay(withdrawal.receivedAtEpochMillis),
+                transfer.fee.takeIf { it.minorUnits > 0 }
+                    ?.let { stringResource(R.string.dashboard_transfer_fee, it.label()) },
+            ).joinToString(" · "),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = onConfirm) { Text(stringResource(R.string.dashboard_transfer_yes)) }
+            TextButton(onClick = onReject) { Text(stringResource(R.string.dashboard_transfer_no)) }
+        }
     }
 }
 

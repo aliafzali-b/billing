@@ -83,3 +83,11 @@ internal val MIGRATION_5_6 = Migration(5, 6) { connection ->
 internal val MIGRATION_6_7 = Migration(6, 7) { connection ->
     connection.execSQL("ALTER TABLE installment_plans ADD COLUMN isIncome INTEGER NOT NULL DEFAULT 0")
 }
+
+/** Remembers which pairs of bills are not transfers between the user's own cards. */
+internal val MIGRATION_7_8 = Migration(7, 8) { connection ->
+    connection.execSQL(
+        "CREATE TABLE transfer_rejections (withdrawalId TEXT NOT NULL, depositId TEXT NOT NULL, " +
+            "PRIMARY KEY(withdrawalId, depositId))",
+    )
+}

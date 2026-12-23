@@ -6,12 +6,18 @@ import app.billing.shared.domain.BillDetails
 import app.billing.shared.domain.BillRepository
 import app.billing.shared.domain.Card
 import app.billing.shared.domain.CardRepository
+import app.billing.shared.domain.ConfirmTransfer
+import app.billing.shared.domain.Currency
 import app.billing.shared.domain.ImportBillsFromSms
 import app.billing.shared.domain.InstallmentPlan
 import app.billing.shared.domain.InstallmentRepository
+import app.billing.shared.domain.Money
 import app.billing.shared.domain.SmsMessage
 import app.billing.shared.domain.SmsSource
 import app.billing.shared.domain.SmsTemplate
+import app.billing.shared.domain.TransactionType
+import app.billing.shared.domain.TransferKey
+import app.billing.shared.domain.TransferRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -55,6 +61,13 @@ class DashboardViewModelTest {
         override suspend fun markPaid(planId: Long, number: Int, billId: String) = Unit
         override suspend fun rejectPayment(planId: Long, billId: String) = Unit
     }
+    private val transfers = object : TransferRepository {
+        private val rejected = MutableStateFlow(emptySet<TransferKey>())
+        override fun observeRejected() = rejected
+        override suspend fun reject(transfer: TransferKey) {
+            rejected.value += transfer
+        }
+    }
     private val autoSend = object : AutoSend {
         override val isEnabled = flowOf(true)
         override fun setEnabled(enabled: Boolean) = Unit
@@ -71,6 +84,8 @@ class DashboardViewModelTest {
             bills,
             cards,
             plans,
+            transfers,
+            ConfirmTransfer(bills, autoSend),
             ImportBillsFromSms(source, cards, bills),
             autoSend,
         )
@@ -91,6 +106,26 @@ class DashboardViewModelTest {
         val state = viewModel.uiState.first { it?.dashboard?.totalBalance != null }
         assertEquals(700L, state?.dashboard?.totalBalance?.minorUnits)
         assertEquals(1, sendRequests)
+    }
+
+    @Test
+    fun aRejectedTransferIsNotSuggestedAgain() = runTest {
+        val now = System.currentTimeMillis()
+        val withdrawal = Bill(
+            id = "out",
+            cardName = "Main",
+            type = TransactionType.WITHDRAWAL,
+            sender = "BANK",
+            amount = Money(500_000, Currency.IRR),
+            receivedAtEpochMillis = now,
+            cardId = 1,
+        )
+        stored.value = listOf(withdrawal, withdrawal.copy(id = "in", type = TransactionType.DEPOSIT, cardId = 2))
+        val viewModel = viewModel()
+
+        val state = viewModel.uiState.first { it != null }
+        viewModel.reject(state!!.transferSuggestions.single())
+        assertEquals(0, viewModel.uiState.first { it?.transferSuggestions?.isEmpty() == true }?.transferSuggestions?.size)
     }
 
     @Test
