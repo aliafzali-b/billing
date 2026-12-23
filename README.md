@@ -24,7 +24,8 @@ Features depend on `shared:domain` and never on each other, on `shared:data` or 
 
 ## Builds
 
-GitHub Actions runs all builds. Each push to `main` runs the tests and then uploads a `debug-apk` artifact.
+GitHub Actions runs all builds. Each push to `main` builds a `debug-apk` artifact and runs the tests at the same
+time, so check that the whole run is green before sharing the APK. Pushes that only change `.md` files are skipped.
 
 To install it on a USB device with [Platform-Tools](https://developer.android.com/tools/releases/platform-tools):
 
