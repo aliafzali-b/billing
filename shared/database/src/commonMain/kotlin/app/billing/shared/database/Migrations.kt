@@ -33,3 +33,20 @@ internal val MIGRATION_2_3 = Migration(2, 3) { connection ->
         "ALTER TABLE templates ADD COLUMN category TEXT NOT NULL DEFAULT ''",
     ).forEach(connection::execSQL)
 }
+
+/**
+ * Moves the sender from the templates to their card, and leaves only rial and toman. The removed
+ * currencies counted hundredths, so dividing by 100 gives back the number that was in the SMS.
+ */
+internal val MIGRATION_3_4 = Migration(3, 4) { connection ->
+    listOf(
+        "ALTER TABLE cards RENAME COLUMN matchText TO accountNumber",
+        "ALTER TABLE cards ADD COLUMN sender TEXT NOT NULL DEFAULT ''",
+        "UPDATE cards SET sender = COALESCE((SELECT group_concat(DISTINCT templates.sender) " +
+            "FROM templates WHERE templates.cardId = cards.id), '')",
+        "ALTER TABLE templates DROP COLUMN sender",
+        "UPDATE cards SET currencyCode = 'IRR' WHERE currencyCode NOT IN ('IRR', 'IRT')",
+        "UPDATE bills SET amountMinorUnits = amountMinorUnits / 100, currencyCode = 'IRR' " +
+            "WHERE currencyCode NOT IN ('IRR', 'IRT')",
+    ).forEach(connection::execSQL)
+}

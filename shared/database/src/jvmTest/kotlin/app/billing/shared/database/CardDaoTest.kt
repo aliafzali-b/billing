@@ -14,7 +14,7 @@ class CardDaoTest {
     @AfterTest
     fun close() = database.close()
 
-    private fun template(position: Int, text: String) = TemplateEntity(0, position, "BANK", text, "", "DEPOSIT")
+    private fun template(position: Int, text: String) = TemplateEntity(0, position, text, "", "DEPOSIT")
 
     @Test
     fun savesReplacesAndDeletesACard() = runTest {

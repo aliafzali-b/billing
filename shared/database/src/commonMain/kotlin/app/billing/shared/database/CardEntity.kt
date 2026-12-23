@@ -11,8 +11,9 @@ import androidx.room3.Relation
 data class CardEntity(
     @PrimaryKey(autoGenerate = true) val id: Long,
     val name: String,
-    val matchText: String,
+    val accountNumber: String,
     val currencyCode: String,
+    @ColumnInfo(defaultValue = "") val sender: String = "",
 )
 
 @Entity(
@@ -30,7 +31,6 @@ data class CardEntity(
 data class TemplateEntity(
     val cardId: Long,
     val position: Int,
-    val sender: String,
     val containsText: String,
     val amountAfter: String,
     val type: String,

@@ -36,10 +36,8 @@ internal class CardEditorViewModel(
     var sampleSms by mutableStateOf("")
 
     val sampleResult: Bill? by derivedStateOf {
-        card?.withFilledSenders()?.let { card ->
-            val parser = TemplateBillParser(listOf(card))
-            card.templates.firstNotNullOfOrNull { parser.parse(SmsMessage(it.sender, sampleSms, 0)) }
-        }
+        // A pasted text has no sender, so the test does not check it.
+        card?.let { TemplateBillParser(listOf(it.copy(sender = "sample"))).parse(SmsMessage("sample", sampleSms, 0)) }
     }
 
     private var presetName = ""
@@ -75,7 +73,7 @@ internal class CardEditorViewModel(
     fun save(onDone: () -> Unit) {
         val card = card?.takeIf(Card::isComplete) ?: return
         viewModelScope.launch {
-            repository.save(card.withFilledSenders())
+            repository.save(card)
             onDone()
         }
     }

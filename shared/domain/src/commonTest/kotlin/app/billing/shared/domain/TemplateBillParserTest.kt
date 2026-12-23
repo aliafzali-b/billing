@@ -7,15 +7,12 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
 class TemplateBillParserTest {
-    private val deposit = SmsTemplate("20001", "واریز", type = TransactionType.DEPOSIT)
-    private val withdrawal = SmsTemplate("20001", "برداشت", type = TransactionType.WITHDRAWAL)
-    private val card = Card(1, "Main", templates = listOf(deposit, withdrawal))
+    private val deposit = SmsTemplate("واریز", type = TransactionType.DEPOSIT)
+    private val withdrawal = SmsTemplate("برداشت", type = TransactionType.WITHDRAWAL)
+    private val card = Card(1, "Main", "20001", templates = listOf(deposit, withdrawal))
 
     private fun parse(body: String, vararg cards: Card = arrayOf(card), sender: String = "20001", at: Long = 1) =
         TemplateBillParser(cards.toList()).parse(SmsMessage(sender, body, at))
-
-    private fun usd(body: String) =
-        parse(body, card.copy(currency = Currency.USD, templates = listOf(SmsTemplate("20001", "paid"))))?.amount
 
     @Test
     fun templateDecidesTheType() {
@@ -48,9 +45,9 @@ class TemplateBillParserTest {
     }
 
     @Test
-    fun matchTextSeparatesCardsOfTheSameBank() {
-        val first = card.copy(name = "First", matchText = "1111")
-        val second = card.copy(name = "Second", matchText = "۲۲۲۲")
+    fun accountNumberSeparatesCardsOfTheSameBank() {
+        val first = card.copy(name = "First", accountNumber = "1111")
+        val second = card.copy(name = "Second", accountNumber = "۲۲۲۲")
         assertEquals("Second", parse("کارت 2222 واریز 5,000", first, second)?.cardName)
         assertNull(parse("کارت 3333 واریز 5,000", first, second))
     }
@@ -58,8 +55,10 @@ class TemplateBillParserTest {
     @Test
     fun senderIgnoresCountryPrefixAndCase() {
         assertNotNull(parse("واریز 5,000", sender = "+9820001"))
-        assertNotNull(parse("واریز 5,000", card.copy(templates = listOf(deposit.copy(sender = "My Bank"))), sender = "MYBANK"))
+        assertNotNull(parse("واریز 5,000", card.copy(sender = "My Bank"), sender = "MYBANK"))
+        assertNotNull(parse("واریز 5,000", card.copy(sender = "30003، 20001")))
         assertNull(parse("واریز 5,000", sender = "20002"))
+        assertNull(parse("واریز 5,000", card.copy(sender = ""), sender = ""))
     }
 
     @Test
@@ -70,14 +69,22 @@ class TemplateBillParserTest {
     }
 
     @Test
-    fun readsFractionsAndRejectsUnclearNumbers() {
-        assertEquals(1250, usd("paid 12.50")?.minorUnits)
-        assertEquals(1250, usd("paid 12.5")?.minorUnits)
-        assertEquals(123450, usd("paid 1,234.50.")?.minorUnits)
-        assertEquals(123450, usd("paid 1.234,50")?.minorUnits)
-        assertEquals(100000, usd("paid 1,000")?.minorUnits)
-        assertNull(usd("paid 1.2.3.4"))
-        assertNull(usd("paid 99999999999999999999"))
+    fun accountNumberIsNeverTheAmountOrTheType() {
+        val withAccount = card.copy(accountNumber = "12-345", templates = listOf(withdrawal.copy(containsText = "-"), deposit))
+        assertEquals(5000, parse("واریز به حساب 12-345 مبلغ 5,000", withAccount)?.amount?.minorUnits)
+        assertEquals(TransactionType.DEPOSIT, parse("حساب 12-345 واریز 5,000", withAccount)?.type)
+        assertNull(parse("واریز به حساب 12-345", withAccount))
+        // The same digits inside a longer number are not the account number.
+        assertEquals(1234567, parse("حساب 123 واریز 1234567", card.copy(accountNumber = "123"))?.amount?.minorUnits)
+    }
+
+    @Test
+    fun rejectsUnclearNumbers() {
+        assertEquals(1000, parse("واریز 1,000.")?.amount?.minorUnits)
+        assertEquals(1234567, parse("واریز 1.234.567")?.amount?.minorUnits)
+        assertNull(parse("واریز 12.50"))
+        assertNull(parse("واریز 1.2.3.4"))
+        assertNull(parse("واریز 99999999999999999999"))
     }
 
     @Test

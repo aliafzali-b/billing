@@ -38,10 +38,13 @@ See `README.md` for the module table, Google setup and release setup.
 - Bill IDs come from the SMS content, so repeated imports must not create duplicates. Do not change how they are calculated.
 - Never log, upload or store full SMS text. Do not put real messages in tests; anonymise them first.
 - SMS rules belong to the user's templates, not to the parser. `BankPreset` only fills in a new card. Parser changes need a test in `TemplateBillParserTest`, including a message that must not match.
-- When a user-visible feature changes, update the guide in `feature:guide` in both languages.
-- User-visible text goes in `strings.xml`, in English (`values`) and Persian (`values-fa`).
+- When a user-visible feature changes, update the guide in `feature:guide`.
+- The app is Persian only and always right-to-left. User-visible text goes in `values/strings.xml`. Show dates and numbers with the helpers in `core:designsystem` (solar Hijri calendar, Persian digits).
+- Build screens from `AppScreen`, `FormScreen`, `Section` and `EmptyState` in `core:designsystem`.
+- Rial and toman are the only currencies.
+- Never tie the app to a Google account. No email address in code; the user chooses the account on their phone.
 - Send sheet values with `RAW`, and keep the ID column first. It prevents duplicates.
-- Find a sheet row by its ID, and the Category, Tags and Note columns by name. Never overwrite columns the user added.
+- Find a sheet row by its ID, and the category, tags and note columns by name. Never overwrite columns the user added.
 - Request only the `drive.file` Google scope.
 - Versions live only in `gradle/libs.versions.toml`. Update AGP, Kotlin and KSP together.
 - Shared Gradle configuration lives in `build-logic`.

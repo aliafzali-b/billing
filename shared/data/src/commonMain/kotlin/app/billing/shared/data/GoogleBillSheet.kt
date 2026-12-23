@@ -4,8 +4,10 @@ import app.billing.shared.database.BillEntity
 import app.billing.shared.database.BillingDatabase
 import app.billing.shared.database.SheetEntity
 import app.billing.shared.domain.BillSheet
+import app.billing.shared.domain.Currency
 import app.billing.shared.domain.SendResult
 import app.billing.shared.domain.SheetAccessTokenProvider
+import app.billing.shared.domain.TransactionType
 import app.billing.shared.network.CellUpdate
 import app.billing.shared.network.SheetIndex
 import app.billing.shared.network.SheetsApi
@@ -18,11 +20,9 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.format.char
 import kotlinx.datetime.toLocalDateTime
-import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.JsonUnquotedLiteral
 import kotlin.time.Instant
 
 class GoogleBillSheet(
@@ -118,11 +118,25 @@ class GoogleBillSheet(
         dao.markUpdated(bill.id, bill.category, bill.tags, bill.note)
 
     private companion object {
-        const val SHEET_TITLE = "Bills"
+        const val SHEET_TITLE = "تراکنش‌ها"
         const val BATCH_SIZE = 500
-        val HEADER = listOf("ID", "Date", "Card", "Type", "Sender", "Amount", "Currency")
-        val DETAILS_HEADER = listOf("Category", "Tags", "Note")
+        val HEADER = listOf("شناسه", "تاریخ", "کارت", "نوع", "فرستنده", "مبلغ", "واحد پول")
+        val DETAILS_HEADER = listOf("دسته", "تگ‌ها", "یادداشت")
     }
+}
+
+private fun typeName(type: TransactionType) = when (type) {
+    TransactionType.DEPOSIT -> "واریز"
+    TransactionType.WITHDRAWAL -> "برداشت"
+    TransactionType.PURCHASE -> "خرید"
+    TransactionType.TRANSFER -> "انتقال"
+    TransactionType.BILL_PAYMENT -> "پرداخت قبض"
+    TransactionType.OTHER -> "سایر"
+}
+
+private fun currencyName(currency: Currency) = when (currency) {
+    Currency.IRR -> "ریال"
+    Currency.IRT -> "تومان"
 }
 
 /** In the order of the detail columns. */
@@ -136,7 +150,6 @@ private val DATE_FORMAT = LocalDateTime.Format {
     minute()
 }
 
-@OptIn(ExperimentalSerializationApi::class)
 private fun BillEntity.toRow(detailColumns: List<Int>): List<JsonElement> {
     val receivedAt = Instant.fromEpochMilliseconds(receivedAtEpochMillis)
         .toLocalDateTime(TimeZone.currentSystemDefault())
@@ -144,11 +157,10 @@ private fun BillEntity.toRow(detailColumns: List<Int>): List<JsonElement> {
         JsonPrimitive(id),
         JsonPrimitive(DATE_FORMAT.format(receivedAt)),
         JsonPrimitive(cardName),
-        JsonPrimitive(type),
+        JsonPrimitive(typeName(TransactionType.valueOf(type))),
         JsonPrimitive(sender),
-        // Writes the exact decimal digits as a number, without going through Double.
-        JsonUnquotedLiteral(toDomain().amount.toDecimalString()),
-        JsonPrimitive(currencyCode),
+        JsonPrimitive(amountMinorUnits),
+        JsonPrimitive(currencyName(Currency.valueOf(currencyCode))),
     )
     val details = detailColumns.zip(detailValues()).toMap()
     // A null leaves a column that belongs to the user empty.

@@ -91,7 +91,7 @@ class GoogleBillSheetTest {
     )
 
     private suspend fun addBill(id: String) =
-        database.billDao().save(listOf(BillEntity(id, "ACME", 1250, "USD", 0, "My card", "DEPOSIT")))
+        database.billDao().save(listOf(BillEntity(id, "ACME", 1250, "IRR", 0, "My card", "DEPOSIT")))
 
     private fun idsIn(sheet: String) = sheets.getValue(sheet).drop(1).map { it.first().jsonPrimitive.content }
 
@@ -111,8 +111,8 @@ class GoogleBillSheetTest {
         assertEquals(listOf("a", "b"), idsIn("sheet1"))
         val row = sheets.getValue("sheet1")[1].map { it.jsonPrimitive }
         assertTrue(Regex("""\d{4}-\d\d-\d\d \d\d:\d\d""").matches(row[1].content))
-        assertEquals(listOf("My card", "DEPOSIT"), row.slice(2..3).map { it.content })
-        assertEquals("12.50", row[5].content)
+        assertEquals(listOf("My card", "واریز"), row.slice(2..3).map { it.content })
+        assertEquals("1250", row[5].content)
         assertEquals(false, row[5].isString)
     }
 
@@ -174,7 +174,7 @@ class GoogleBillSheetTest {
         addBill("b")
         billSheet().sendChanges()
 
-        assertEquals(listOf("Mine", "Category", "Tags", "Note"), cells(row = 0).drop(7))
+        assertEquals(listOf("Mine", "دسته", "تگ‌ها", "یادداشت"), cells(row = 0).drop(7))
         assertEquals(listOf("Mine", "Food", "", ""), cells(row = 1).drop(7))
         assertEquals(listOf(null, "", "", ""), cells(row = 2).drop(7))
     }

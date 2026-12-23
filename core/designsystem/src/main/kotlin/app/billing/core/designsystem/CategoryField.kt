@@ -4,9 +4,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,7 +34,9 @@ fun CategoryField(
         singleLine = true,
         trailingIcon = {
             Box {
-                TextButton(onClick = { isMenuOpen = true }) { Text(stringResource(R.string.category_choose)) }
+                IconButton(onClick = { isMenuOpen = true }) {
+                    AppIcon(AppIcon.EXPAND, stringResource(R.string.category_choose))
+                }
                 DropdownMenu(expanded = isMenuOpen, onDismissRequest = { isMenuOpen = false }) {
                     options.forEach { option ->
                         DropdownMenuItem(

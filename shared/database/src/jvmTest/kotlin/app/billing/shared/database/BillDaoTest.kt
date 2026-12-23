@@ -14,7 +14,7 @@ class BillDaoTest {
     @AfterTest
     fun close() = database.close()
 
-    private fun bill(id: String, at: Long, amount: Long = 500) = BillEntity(id, "ACME", amount, "USD", at)
+    private fun bill(id: String, at: Long, amount: Long = 500) = BillEntity(id, "ACME", amount, "IRR", at)
 
     @Test
     fun countsOnlyNewBillsAndReturnsNewestFirst() = runTest {

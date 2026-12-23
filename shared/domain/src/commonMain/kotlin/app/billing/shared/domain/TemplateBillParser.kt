@@ -7,15 +7,19 @@ class TemplateBillParser(private val cards: List<Card>) {
     fun parse(message: SmsMessage): Bill? {
         val body = normalize(message.body)
         for (card in cards) {
-            if (!body.contains(normalize(card.matchText), ignoreCase = true)) continue
+            if (card.sender.split(',', '،').none { isSameSender(it, message.sender) }) continue
+            val account = normalize(card.accountNumber)
+            if (!body.contains(account, ignoreCase = true)) continue
+            // Without the account number, its digits and signs cannot be mistaken for the amount or type.
+            val text = if (account.isEmpty()) body else body.replace(wholeNumber(account), " ")
             for (template in card.templates) {
-                val amount = amountFor(template, message.sender, body, card.currency) ?: continue
+                val amount = amountFor(template, text) ?: continue
                 return Bill(
                     id = stableId(message),
                     cardName = card.name,
                     type = template.type,
                     sender = message.sender,
-                    amount = amount,
+                    amount = Money(amount, card.currency),
                     receivedAtEpochMillis = message.receivedAtEpochMillis,
                     details = BillDetails(category = template.category),
                 )
@@ -24,36 +28,29 @@ class TemplateBillParser(private val cards: List<Card>) {
         return null
     }
 
-    private fun amountFor(template: SmsTemplate, sender: String, body: String, currency: Currency): Money? {
-        if (!template.isComplete || senderKey(template.sender) != senderKey(sender)) return null
+    private fun amountFor(template: SmsTemplate, text: String): Long? {
+        if (!template.isComplete) return null
         val containsText = normalize(template.containsText)
-        if (!body.contains(containsText, ignoreCase = true)) return null
+        if (!text.contains(containsText, ignoreCase = true)) return null
 
         val anchor = normalize(template.amountAfter).ifEmpty { containsText }
-        val anchorStart = body.indexOf(anchor, ignoreCase = true)
+        val anchorStart = text.indexOf(anchor, ignoreCase = true)
         if (anchorStart < 0) return null
-        val number = NUMBER.find(body, startIndex = anchorStart + anchor.length)?.value ?: return null
-        return parseMinorUnits(number, currency.fractionDigits)?.let { Money(it, currency) }
+        val number = NUMBER.find(text, startIndex = anchorStart + anchor.length)?.value ?: return null
+        // Rejects unclear numbers instead of guessing, for example a date.
+        return if (WHOLE_NUMBER.matches(number)) number.filter { it in '0'..'9' }.toLongOrNull() else null
     }
+
+    private fun wholeNumber(account: String) =
+        Regex("(?<![0-9])" + Regex.escape(account) + "(?![0-9])", RegexOption.IGNORE_CASE)
+
+    private fun isSameSender(first: String, second: String): Boolean =
+        senderKey(first).let { it.isNotEmpty() && it == senderKey(second) }
 
     /** Makes +98 2000, 0098 2000, 0 2000 and 2000 equal, and ignores spaces and letter case. */
     private fun senderKey(sender: String): String {
         val key = normalize(sender).replace(" ", "").lowercase()
         return if (PHONE_NUMBER.matches(key)) key.replace(PHONE_PREFIX, "") else key
-    }
-
-    /** Handles both 1,234.50 and 1.234,50. Returns null when the number is ambiguous or too large. */
-    private fun parseMinorUnits(number: String, fractionDigits: Int): Long? {
-        val separator = number.indexOfLast { it == '.' || it == ',' }
-        val digitsAfter = if (separator < 0) 0 else number.length - separator - 1
-        val hasFraction = separator >= 0 && digitsAfter in 1..fractionDigits
-
-        val whole = if (hasFraction) number.substring(0, separator) else number
-        val fraction = if (hasFraction) number.substring(separator + 1) else ""
-        if (!WHOLE_NUMBER.matches(whole)) return null
-
-        val digits = whole.filter { it in '0'..'9' } + fraction.padEnd(fractionDigits, '0')
-        return digits.toLongOrNull()
     }
 
     /** 64-bit FNV-1a hash. Unlike hashCode(), it is defined to be the same on every platform. */

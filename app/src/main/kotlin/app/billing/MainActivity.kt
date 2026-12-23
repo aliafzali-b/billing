@@ -1,5 +1,7 @@
 package app.billing
 
+import android.content.Context
+import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -18,8 +20,18 @@ import app.billing.feature.cards.CardEditorRoute
 import app.billing.feature.cards.CardsRoute
 import app.billing.feature.guide.GuideRoute
 import kotlinx.serialization.Serializable
+import java.util.Locale
 
 class MainActivity : ComponentActivity() {
+    /** The app is Persian and right-to-left whatever language the phone uses. */
+    override fun attachBaseContext(newBase: Context) {
+        val persian = Configuration().apply {
+            fontScale = 0f // Not set, so the user's own font size stays.
+            setLocale(Locale.forLanguageTag("fa-IR"))
+        }
+        super.attachBaseContext(newBase.createConfigurationContext(persian))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)

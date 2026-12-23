@@ -22,7 +22,7 @@ class ImportBillsFromSmsTest {
 
     private val cards = object : CardRepository {
         override fun observeCards(): Flow<List<Card>> =
-            flowOf(listOf(Card(1, "Main", templates = listOf(SmsTemplate("BANK", "paid")))))
+            flowOf(listOf(Card(1, "Main", "BANK", templates = listOf(SmsTemplate("paid")))))
 
         override suspend fun save(card: Card) = Unit
         override suspend fun delete(cardId: Long) = Unit

@@ -7,20 +7,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import app.billing.core.designsystem.AppScreen
+import app.billing.core.designsystem.Section
 
-private enum class Section(@param:StringRes val title: Int, @param:StringRes val text: Int) {
+private enum class Topic(@param:StringRes val title: Int, @param:StringRes val text: Int) {
     CARD(R.string.guide_card_title, R.string.guide_card_text),
     TEMPLATE(R.string.guide_template_title, R.string.guide_template_text),
     SCAN(R.string.guide_scan_title, R.string.guide_scan_text),
@@ -31,32 +26,19 @@ private enum class Section(@param:StringRes val title: Int, @param:StringRes val
     PRIVACY(R.string.guide_privacy_title, R.string.guide_privacy_text),
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GuideRoute(onBack: () -> Unit) {
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.guide_title)) },
-                actions = { TextButton(onClick = onBack) { Text(stringResource(R.string.guide_back)) } },
-            )
-        },
-    ) { innerPadding ->
+    AppScreen(title = stringResource(R.string.guide_title), onBack = onBack) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Section.entries.forEach { section ->
-                Text(
-                    text = stringResource(section.title),
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(top = 8.dp).semantics { heading() },
-                )
-                Text(stringResource(section.text))
+            Topic.entries.forEach { topic ->
+                Section(stringResource(topic.title)) { Text(stringResource(topic.text)) }
             }
         }
     }

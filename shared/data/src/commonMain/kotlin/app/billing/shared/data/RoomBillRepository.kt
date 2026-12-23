@@ -28,7 +28,7 @@ class RoomBillRepository(database: BillingDatabase) : BillRepository {
         dao.updateDetails(billId, details.category, details.tags.joinToString(), details.note)
 }
 
-internal fun BillEntity.toDomain() = Bill(
+private fun BillEntity.toDomain() = Bill(
     id = id,
     cardName = cardName,
     type = TransactionType.valueOf(type),

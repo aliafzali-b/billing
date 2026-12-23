@@ -19,13 +19,13 @@ class MigrationTest {
             "CREATE TABLE bills (id TEXT NOT NULL, sender TEXT NOT NULL, amountMinorUnits INTEGER NOT NULL, " +
                 "currencyCode TEXT NOT NULL, receivedAtEpochMillis INTEGER NOT NULL, PRIMARY KEY(id))",
         )
-        oldDatabase.execSQL("INSERT INTO bills VALUES ('a', 'ACME', 500, 'USD', 1)")
+        oldDatabase.execSQL("INSERT INTO bills VALUES ('a', 'ACME', 500, 'IRR', 1)")
         oldDatabase.execSQL("PRAGMA user_version = 1")
         oldDatabase.close()
 
         val database = Room.databaseBuilder<BillingDatabase>(path).buildWithBundledDriver()
         try {
-            assertEquals(listOf(BillEntity("a", "ACME", 500, "USD", 1)), database.sheetDao().unsentBills())
+            assertEquals(listOf(BillEntity("a", "ACME", 500, "IRR", 1)), database.sheetDao().unsentBills())
         } finally {
             database.close()
             directory.deleteRecursively()
@@ -53,6 +53,8 @@ class MigrationTest {
             "INSERT INTO bills VALUES ('a', 'ACME', 500, 'USD', 1, 'Main', 'DEPOSIT', 1)",
             "INSERT INTO cards VALUES (1, 'Main', '', 'USD')",
             "INSERT INTO templates VALUES (1, 0, 'ACME', 'paid', '', 'DEPOSIT')",
+            "INSERT INTO templates VALUES (1, 1, 'ACME', 'sent', '', 'TRANSFER')",
+            "INSERT INTO templates VALUES (1, 2, 'OTHER', 'got', '', 'DEPOSIT')",
             "PRAGMA user_version = 2",
         ).forEach(oldDatabase::execSQL)
         oldDatabase.close()
@@ -60,14 +62,15 @@ class MigrationTest {
         val database = Room.databaseBuilder<BillingDatabase>(path).buildWithBundledDriver()
         try {
             assertEquals(
-                listOf(BillEntity("a", "ACME", 500, "USD", 1, "Main", "DEPOSIT", isSent = true)),
+                listOf(BillEntity("a", "ACME", 5, "IRR", 1, "Main", "DEPOSIT", isSent = true)),
                 database.billDao().observeAll().first(),
             )
             assertEquals(0, database.billDao().observeUnsentCount().first())
-            assertEquals(
-                listOf(TemplateEntity(1, 0, "ACME", "paid", "", "DEPOSIT")),
-                database.cardDao().observeAll().first().single().templates,
-            )
+            val card = database.cardDao().observeAll().first().single()
+            assertEquals(setOf("ACME", "OTHER"), card.card.sender.split(",").toSet())
+            assertEquals("IRR", card.card.currencyCode)
+            assertEquals(TemplateEntity(1, 0, "paid", "", "DEPOSIT"), card.templates.minBy { it.position })
+            assertEquals(3, card.templates.size)
         } finally {
             database.close()
             directory.deleteRecursively()

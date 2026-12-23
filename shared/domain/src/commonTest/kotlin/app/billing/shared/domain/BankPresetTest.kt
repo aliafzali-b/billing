@@ -2,16 +2,12 @@ package app.billing.shared.domain
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
 /** The layouts are real, but every account number and amount is made up. */
 class BankPresetTest {
     private fun parse(preset: BankPreset, account: String, body: String): Pair<TransactionType, Long>? {
-        val templates = preset.templates.mapIndexed { index, template ->
-            if (index == 0) template.copy(sender = "BANK") else template
-        }
-        val card = Card(1, "Main", matchText = account, templates = templates).withFilledSenders()
+        val card = Card(1, "Main", "BANK", accountNumber = account, templates = preset.templates)
         return TemplateBillParser(listOf(card)).parse(SmsMessage("BANK", body, 1))
             ?.let { it.type to it.amount.minorUnits }
     }
@@ -45,15 +41,5 @@ class BankPresetTest {
         assertEquals(TransactionType.WITHDRAWAL to 70_000L, parse(BankPreset.RESALAT, account, withdrawal))
         assertEquals(TransactionType.DEPOSIT to 4_567_890L, parse(BankPreset.RESALAT, account, deposit))
         assertNull(parse(BankPreset.RESALAT, account, "کد ورود - 123456"))
-    }
-
-    @Test
-    fun emptySenderMeansSameAsAbove() {
-        val templates = listOf(SmsTemplate("A", "x"), SmsTemplate("", "y"), SmsTemplate("B", "z"), SmsTemplate("", "w"))
-        val card = Card(1, "Main", templates = templates)
-        assertEquals(listOf("A", "A", "B", "B"), card.withFilledSenders().templates.map { it.sender })
-        assertEquals(true, card.isComplete)
-        assertEquals(false, card.copy(templates = templates.drop(1)).isComplete)
-        assertNotNull(TemplateBillParser(listOf(card.withFilledSenders())).parse(SmsMessage("A", "y 5", 1)))
     }
 }

@@ -1,7 +1,7 @@
 # Billing
 
 An Android app that finds bank transactions in SMS messages, using templates the user defines for each
-bank card, and sends them to a Google Sheet in the user's own account.
+bank card, and sends them to a Google Sheet in the user's own account. The app is in Persian.
 
 ## Modules
 
@@ -69,7 +69,7 @@ renames the buttons on these pages.
    | Debug | `com.example.billing.debug` | `4F:12:E2:A9:A2:01:72:41:C4:5A:5A:4A:45:76:3D:9F:A8:00:C0:63` |
    | Release | The final application ID | SHA-1 of the key that signs the installed app |
 
-6. **Try it.** Tap **Send to sheet** in the app and sign in. A sheet named `Bills` should appear in that account.
+6. **Try it.** Tap **ارسال به شیت** in the app and sign in. A sheet named `تراکنش‌ها` should appear in that account.
    New settings can take a few minutes or longer to work.
 7. **Publish the sign-in screen.** While its status is **Testing**, each user's access ends after 7 days, and automatic
    sending stops until they sign in again. When the test works, choose **Publish app** on the **Audience** page. This
@@ -77,8 +77,8 @@ renames the buttons on these pages.
 
 No key or client ID goes into the code. The app uses only the `drive.file` scope, so it can open just the
 sheet it created. Google does not treat this scope as sensitive, so it normally needs no security review, but adding a
-logo may require brand verification. The sheet's ID column prevents duplicates, so users should not remove it.
-The app finds the Category, Tags and Note columns by their names, so users should not rename them.
+logo may require brand verification. The sheet's first column (`شناسه`) prevents duplicates, so users should not remove it.
+The app finds the category, tags and note columns (`دسته`, `تگ‌ها`, `یادداشت`) by their names, so users should not rename them.
 
 ## Database changes
 

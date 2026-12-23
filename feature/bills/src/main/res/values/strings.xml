@@ -1,39 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="bills_title">Transactions</string>
-    <string name="bills_manage_cards">Cards</string>
-    <string name="bills_guide">Guide</string>
-    <string name="bills_auto_send">Send automatically</string>
-    <string name="bills_scan">Scan SMS</string>
-    <string name="bills_send">Send to sheet</string>
-    <string name="bills_scanning">Scanning…</string>
-    <string name="bills_sending">Sending…</string>
-    <string name="bills_no_cards">Add a bank card and its SMS templates first.</string>
-    <string name="bills_empty">Nothing here yet. Scan your SMS inbox to find transactions from the last 90 days.</string>
-    <string name="bills_permission_denied">SMS permission is needed to find transactions. You can allow it in the app\'s system settings.</string>
-    <string name="bills_scan_failed">The SMS inbox could not be scanned. Please try again.</string>
-    <string name="bills_sign_in_needed">Sign in with Google and allow access to send transactions to your sheet.</string>
-    <string name="bills_sign_in_failed">Google sign-in did not work. Please try again later.</string>
-    <string name="bills_offline">Google could not be reached. Check your connection and send again.</string>
-    <string name="bills_send_failed">The transactions could not be sent. They are still saved on this phone.</string>
-    <string name="bills_open_sheet">Open sheet</string>
-    <string name="bills_edit_title">Transaction</string>
-    <string name="bills_cancel">Cancel</string>
-    <string name="bills_save">Save</string>
-    <string name="bills_category">Category</string>
-    <string name="bills_tags">Tags</string>
-    <string name="bills_tags_help">Put a comma between tags.</string>
-    <string name="bills_note">Note</string>
+    <string name="bills_title">تراکنش‌ها</string>
+    <string name="bills_manage_cards">کارت‌ها</string>
+    <string name="bills_guide">راهنما</string>
+    <string name="bills_auto_send">ارسال خودکار</string>
+    <string name="bills_scan">بررسی پیامک‌ها</string>
+    <string name="bills_send">ارسال به شیت</string>
+    <string name="bills_scanning">در حال بررسی…</string>
+    <string name="bills_sending">در حال ارسال…</string>
+    <string name="bills_no_cards_title">اول کارت بانکی را اضافه کنید</string>
+    <string name="bills_no_cards">سرشماره و شمارهٔ حساب را وارد کنید تا تراکنش‌ها از پیامک‌های بانک پیدا شوند.</string>
+    <string name="bills_add_card">افزودن کارت</string>
+    <string name="bills_read_guide">خواندن راهنما</string>
+    <string name="bills_auto_send_help">هر پیامک بانکی جدید خودش به شیت می‌رود.</string>
+    <string name="bills_all_sent">همهٔ تراکنش‌ها در شیت هستند.</string>
+    <string name="bills_empty_title">هنوز تراکنشی نیست</string>
+    <string name="bills_empty">«بررسی پیامک‌ها» را بزنید تا تراکنش‌های ۹۰ روز اخیر پیدا شوند.</string>
+    <string name="bills_permission_denied">برای پیدا کردن تراکنش‌ها مجوز پیامک لازم است. می‌توانید آن را در تنظیمات برنامه فعال کنید.</string>
+    <string name="bills_scan_failed">بررسی پیامک‌ها انجام نشد. دوباره تلاش کنید.</string>
+    <string name="bills_sign_in_needed">برای ارسال تراکنش‌ها به شیت، وارد حساب گوگل شوید و اجازهٔ دسترسی بدهید.</string>
+    <string name="bills_sign_in_failed">ورود به گوگل انجام نشد. بعداً دوباره تلاش کنید.</string>
+    <string name="bills_offline">ارتباط با گوگل برقرار نشد. اینترنت را بررسی کنید و دوباره بفرستید.</string>
+    <string name="bills_send_failed">تراکنش‌ها ارسال نشدند، ولی روی گوشی ذخیره هستند.</string>
+    <string name="bills_open_sheet">باز کردن شیت</string>
+    <string name="bills_edit_title">تراکنش</string>
+    <string name="bills_details_title">جزئیات</string>
+    <string name="bills_add_category">برای افزودن دسته بزنید</string>
+    <string name="bills_category">دسته</string>
+    <string name="bills_tags">تگ‌ها</string>
+    <string name="bills_tags_help">بین تگ‌ها ویرگول بگذارید.</string>
+    <string name="bills_note">یادداشت</string>
     <plurals name="bills_found">
-        <item quantity="one">%d new transaction found</item>
-        <item quantity="other">%d new transactions found</item>
+        <item quantity="one">%d تراکنش جدید پیدا شد</item>
+        <item quantity="other">%d تراکنش جدید پیدا شد</item>
     </plurals>
     <plurals name="bills_unsent">
-        <item quantity="one">%d transaction waiting to be sent</item>
-        <item quantity="other">%d transactions waiting to be sent</item>
+        <item quantity="one">%d تراکنش در انتظار ارسال</item>
+        <item quantity="other">%d تراکنش در انتظار ارسال</item>
     </plurals>
     <plurals name="bills_sent">
-        <item quantity="one">%d transaction sent to your sheet</item>
-        <item quantity="other">%d transactions sent to your sheet</item>
+        <item quantity="one">%d تراکنش به شیت ارسال شد</item>
+        <item quantity="other">%d تراکنش به شیت ارسال شد</item>
     </plurals>
 </resources>

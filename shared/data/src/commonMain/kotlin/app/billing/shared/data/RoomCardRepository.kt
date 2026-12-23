@@ -19,12 +19,17 @@ class RoomCardRepository(database: BillingDatabase) : CardRepository {
         dao.observeAll().map { cards -> cards.map(CardWithTemplates::toDomain) }
 
     override suspend fun save(card: Card) = dao.save(
-        card = CardEntity(card.id, card.name, card.matchText, card.currency.name),
+        card = CardEntity(
+            id = card.id,
+            name = card.name.trim(),
+            accountNumber = card.accountNumber.trim(),
+            currencyCode = card.currency.name,
+            sender = card.sender.trim(),
+        ),
         templates = card.templates.mapIndexed { position, template ->
             TemplateEntity(
                 cardId = card.id,
                 position = position,
-                sender = template.sender,
                 containsText = template.containsText,
                 amountAfter = template.amountAfter,
                 type = template.type.name,
@@ -39,9 +44,10 @@ class RoomCardRepository(database: BillingDatabase) : CardRepository {
 private fun CardWithTemplates.toDomain() = Card(
     id = card.id,
     name = card.name,
-    matchText = card.matchText,
+    sender = card.sender,
+    accountNumber = card.accountNumber,
     currency = Currency.valueOf(card.currencyCode),
     templates = templates.sortedBy { it.position }.map {
-        SmsTemplate(it.sender, it.containsText, it.amountAfter, TransactionType.valueOf(it.type), it.category)
+        SmsTemplate(it.containsText, it.amountAfter, TransactionType.valueOf(it.type), it.category)
     },
 )

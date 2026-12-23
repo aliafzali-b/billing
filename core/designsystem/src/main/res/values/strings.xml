@@ -1,22 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="type_deposit">Deposit</string>
-    <string name="type_withdrawal">Withdrawal</string>
-    <string name="type_purchase">Purchase</string>
-    <string name="type_transfer">Transfer</string>
-    <string name="type_bill_payment">Bill payment</string>
-    <string name="type_other">Other</string>
-    <string name="currency_rial">Rial</string>
-    <string name="currency_toman">Toman</string>
-    <string name="category_choose">Choose</string>
+    <string name="type_deposit">واریز</string>
+    <string name="type_withdrawal">برداشت</string>
+    <string name="type_purchase">خرید</string>
+    <string name="type_transfer">انتقال</string>
+    <string name="type_bill_payment">پرداخت قبض</string>
+    <string name="type_other">سایر</string>
+    <string name="currency_rial">ریال</string>
+    <string name="currency_toman">تومان</string>
+    <string name="back">بازگشت</string>
+    <string name="save">ذخیره</string>
+    <string name="category_choose">انتخاب از دسته‌ها</string>
     <string-array name="common_categories">
-        <item>Food</item>
-        <item>Transport</item>
-        <item>Bills</item>
-        <item>Shopping</item>
-        <item>Housing</item>
-        <item>Health</item>
-        <item>Installment</item>
-        <item>Salary</item>
+        <item>خوراک</item>
+        <item>حمل‌ونقل</item>
+        <item>قبض</item>
+        <item>خرید</item>
+        <item>مسکن</item>
+        <item>سلامت</item>
+        <item>قسط</item>
+        <item>حقوق</item>
     </string-array>
 </resources>

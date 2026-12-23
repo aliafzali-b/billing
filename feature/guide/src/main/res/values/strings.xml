@@ -1,21 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="guide_title">Guide</string>
-    <string name="guide_back">Back</string>
-    <string name="guide_card_title">1. Add a bank card</string>
-    <string name="guide_card_text">Tap Cards, then Add card. If your bank is listed, tap its name to fill in the templates. Enter the account number exactly as your bank\'s SMS shows it, and choose the currency.</string>
-    <string name="guide_template_title">2. Set the SMS templates</string>
-    <string name="guide_template_text">• Sender: the number or name the SMS comes from. Enter it in the first template only, and the others use the same one.\n• SMS contains: a word that shows the type, such as the word for deposit, or a + or - sign.\n• Text before the amount: fill this in only when the amount is not the first number after that word.\n\nTemplates are checked from top to bottom, so put the more specific one first. Paste a real SMS under Try the templates and check the result before you save.</string>
-    <string name="guide_scan_title">3. Scan your SMS</string>
-    <string name="guide_scan_text">Tap Scan SMS to find transactions from the last 90 days. Scanning again does not create duplicates. If a result is wrong, correct the template and scan again. Transactions that are already in the sheet do not change.</string>
-    <string name="guide_send_title">4. Send to Google Sheets</string>
-    <string name="guide_send_text">Tap Send to sheet and sign in with Google. The first time, the app creates a sheet named Bills in your own account. Do not delete or change its ID column, because it prevents duplicates. Do not rename or move the other columns either. You can add your own columns after the last one.</string>
-    <string name="guide_auto_title">5. Send automatically</string>
-    <string name="guide_auto_text">Turn on Send automatically once. After that, each new bank SMS is checked and sent shortly after it arrives, even when the app is closed. Without internet, sending waits for a connection.</string>
-    <string name="guide_details_title">6. Categories, tags and notes</string>
-    <string name="guide_details_text">Tap a transaction to add a category, tags and a note. Choose a category or type a new one, and it will be in the list next time. You can also give each template of a card a default category, which is used for new transactions.\n\nThe same row in your sheet is updated: shortly after you save when Send automatically is on, otherwise the next time you tap Send to sheet. Changes you make to these columns in the sheet do not come back to the app.</string>
-    <string name="guide_problems_title">If something does not work</string>
-    <string name="guide_problems_text">• The SMS permission cannot be allowed: open the app\'s page in the phone\'s settings, tap the three-dot menu and choose Allow restricted settings.\n• Automatic sending is late or stops: in the battery settings, remove the limits for this app. Some phones also have an Autostart setting that must be on.\n• Transactions keep waiting to be sent: tap Send to sheet once. You may need to sign in to Google again.\n• A transaction is missing: paste its SMS under Try the templates in the card.</string>
-    <string name="guide_privacy_title">Your data</string>
-    <string name="guide_privacy_text">SMS messages are checked only on this phone, and their full text is not stored or sent. The date, card name, type, sender, amount, currency, category, tags and note go only to the sheet in your own account. The app cannot see your other Google files.</string>
+    <string name="guide_title">راهنما</string>
+    <string name="guide_card_title">۱. افزودن کارت بانکی</string>
+    <string name="guide_card_text">در صفحهٔ اصلی نشان کارت و بعد «افزودن کارت» را بزنید. اگر بانک شما در فهرست هست، نامش را بزنید تا قالب‌ها پر شوند.\n\n• سرشماره: شماره یا نامی که پیامک‌های بانک از آن می‌آیند.\n• شمارهٔ حساب: دقیقاً همان‌طور که در پیامک می‌آید. فقط پیامک‌هایی که این شماره را دارند بررسی می‌شوند.\n• واحد پول: ریال یا تومان، همان که در پیامک بانک هست.</string>
+    <string name="guide_template_title">۲. تنظیم قالب پیامک‌ها</string>
+    <string name="guide_template_text">سرشماره و شمارهٔ حساب برای همهٔ قالب‌های کارت یکی است. هر قالب فقط نوع تراکنش را مشخص می‌کند:\n\n• پیامک شامل این متن باشد: مثل «برداشت»، «واریز» یا علامت + و -.\n• متن قبل از مبلغ: فقط وقتی پر کنید که مبلغ، اولین عدد بعد از آن کلمه نیست.\n\nقالب‌ها از بالا به پایین بررسی می‌شوند، پس قالب دقیق‌تر را بالاتر بگذارید. قبل از ذخیره، یک پیامک واقعی را در «آزمایش قالب‌ها» بچسبانید و نتیجه را ببینید.</string>
+    <string name="guide_scan_title">۳. بررسی پیامک‌ها</string>
+    <string name="guide_scan_text">«بررسی پیامک‌ها» را بزنید تا تراکنش‌های ۹۰ روز اخیر پیدا شوند. بررسی دوباره، تراکنش تکراری نمی‌سازد. اگر نتیجه‌ای اشتباه بود، قالب را درست کنید و دوباره بررسی کنید. تراکنش‌هایی که قبلاً به شیت رفته‌اند تغییر نمی‌کنند.</string>
+    <string name="guide_send_title">۴. ارسال به شیت گوگل</string>
+    <string name="guide_send_text">«ارسال به شیت» را بزنید و وارد حساب گوگل شوید. بار اول، برنامه شیتی به نام «تراکنش‌ها» در همان حساب گوگلی که خودتان انتخاب کرده‌اید می‌سازد. ستون «شناسه» را پاک نکنید و تغییر ندهید، چون جلوی ثبت تکراری را می‌گیرد. نام و جای ستون‌های دیگر را هم عوض نکنید. می‌توانید ستون‌های خودتان را بعد از آخرین ستون اضافه کنید.</string>
+    <string name="guide_auto_title">۵. ارسال خودکار</string>
+    <string name="guide_auto_text">«ارسال خودکار» را یک بار روشن کنید. از آن به بعد هر پیامک بانکی جدید کمی بعد از رسیدن بررسی و ارسال می‌شود، حتی وقتی برنامه بسته است. اگر اینترنت نباشد، ارسال تا وصل شدن آن صبر می‌کند.</string>
+    <string name="guide_details_title">۶. دسته، تگ و یادداشت</string>
+    <string name="guide_details_text">روی هر تراکنش بزنید تا دسته، تگ و یادداشت اضافه کنید. دسته را انتخاب کنید یا نام تازه‌ای بنویسید؛ دفعهٔ بعد در فهرست خواهد بود. برای هر قالبِ کارت هم می‌توانید دستهٔ پیش‌فرض بگذارید تا روی تراکنش‌های جدید قرار بگیرد.\n\nهمان ردیف در شیت به‌روز می‌شود: اگر «ارسال خودکار» روشن باشد کمی بعد از ذخیره، وگرنه دفعهٔ بعد که «ارسال به شیت» را بزنید. تغییری که خودتان در این ستون‌های شیت بدهید به برنامه برنمی‌گردد.</string>
+    <string name="guide_problems_title">اگر چیزی کار نکرد</string>
+    <string name="guide_problems_text">• مجوز پیامک فعال نمی‌شود: در تنظیمات گوشی صفحهٔ همین برنامه را باز کنید، منوی سه‌نقطه را بزنید و «اجازه به تنظیمات محدودشده» (Allow restricted settings) را انتخاب کنید.\n• ارسال خودکار دیر انجام می‌شود یا متوقف شده: در تنظیمات باتری، محدودیت این برنامه را بردارید. در بعضی گوشی‌ها باید «اجرای خودکار» (Autostart) هم روشن باشد.\n• تراکنش‌ها در انتظار ارسال مانده‌اند: یک بار «ارسال به شیت» را بزنید. شاید لازم باشد دوباره وارد گوگل شوید.\n• تراکنشی پیدا نشده: پیامک آن را در بخش «آزمایش قالب‌ها»ی همان کارت بچسبانید.</string>
+    <string name="guide_privacy_title">اطلاعات شما</string>
+    <string name="guide_privacy_text">پیامک‌ها فقط روی همین گوشی بررسی می‌شوند و متن کاملشان ذخیره یا ارسال نمی‌شود. تاریخ، نام کارت، نوع، فرستنده، مبلغ، واحد پول، دسته، تگ‌ها و یادداشت فقط به شیتِ حساب خودتان می‌رود. برنامه فایل‌های دیگر گوگل شما را نمی‌بیند.</string>
 </resources>

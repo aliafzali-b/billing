@@ -1,36 +1,27 @@
 package app.billing.shared.domain
 
+/** An SMS belongs to this card when it comes from [sender] and contains [accountNumber]. */
 data class Card(
     val id: Long = NEW_ID,
     val name: String = "",
-    /** Text every SMS about this card contains, such as its last digits. Blank when not needed. */
-    val matchText: String = "",
+    /** The number or name the bank's SMS come from. A comma separates several. */
+    val sender: String = "",
+    /** The account number as the SMS shows it. Blank when the SMS do not contain one. */
+    val accountNumber: String = "",
     val currency: Currency = Currency.IRR,
     val templates: List<SmsTemplate> = listOf(SmsTemplate()),
 ) {
     val isComplete: Boolean
-        get() = name.isNotBlank() && templates.isNotEmpty() &&
-            withFilledSenders().templates.all(SmsTemplate::isComplete)
-
-    /** In the editor, an empty sender means "same as the template above". Call this before saving. */
-    fun withFilledSenders(): Card {
-        var sender = ""
-        return copy(
-            templates = templates.map { template ->
-                if (template.sender.isNotBlank()) sender = template.sender
-                template.copy(sender = sender)
-            },
-        )
-    }
+        get() = name.isNotBlank() && sender.isNotBlank() && templates.isNotEmpty() &&
+            templates.all(SmsTemplate::isComplete)
 
     companion object {
         const val NEW_ID = 0L
     }
 }
 
-/** An SMS from [sender] that contains [containsText] is a transaction of the given [type]. */
+/** An SMS of the card that contains [containsText] is a transaction of the given [type]. */
 data class SmsTemplate(
-    val sender: String = "",
     val containsText: String = "",
     /** The amount is the first number after this text. When blank, [containsText] is used instead. */
     val amountAfter: String = "",
@@ -39,5 +30,5 @@ data class SmsTemplate(
     val category: String = "",
 ) {
     val isComplete: Boolean
-        get() = sender.isNotBlank() && containsText.isNotBlank()
+        get() = containsText.isNotBlank()
 }

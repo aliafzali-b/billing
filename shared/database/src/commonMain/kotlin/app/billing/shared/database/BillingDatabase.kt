@@ -8,7 +8,7 @@ import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 
 @Database(
     entities = [BillEntity::class, SheetEntity::class, CardEntity::class, TemplateEntity::class],
-    version = 3,
+    version = 4,
 )
 @ConstructedBy(BillingDatabaseConstructor::class)
 abstract class BillingDatabase : RoomDatabase() {
@@ -25,5 +25,5 @@ expect object BillingDatabaseConstructor : RoomDatabaseConstructor<BillingDataba
 
 internal fun RoomDatabase.Builder<BillingDatabase>.buildWithBundledDriver(): BillingDatabase =
     setDriver(BundledSQLiteDriver())
-        .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+        .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
         .build()
