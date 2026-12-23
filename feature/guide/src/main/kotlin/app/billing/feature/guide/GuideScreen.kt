@@ -16,6 +16,7 @@ import app.billing.core.designsystem.AppScreen
 import app.billing.core.designsystem.Section
 
 private enum class Topic(@param:StringRes val title: Int, @param:StringRes val text: Int) {
+    DASHBOARD(R.string.guide_dashboard_title, R.string.guide_dashboard_text),
     CARD(R.string.guide_card_title, R.string.guide_card_text),
     TEMPLATE(R.string.guide_template_title, R.string.guide_template_text),
     SCAN(R.string.guide_scan_title, R.string.guide_scan_text),

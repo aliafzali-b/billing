@@ -9,6 +9,7 @@
     <string name="currency_rial">ریال</string>
     <string name="currency_toman">تومان</string>
     <string name="back">بازگشت</string>
+    <string name="bill_add_note">برای نوشتن یادداشت بزنید</string>
     <string name="save">ذخیره</string>
     <string name="cancel">انصراف</string>
     <string name="delete_title">«%s» حذف شود؟</string>

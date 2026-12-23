@@ -30,4 +30,8 @@
     <string name="cards_contains_help">مثلاً برداشت، واریز یا علامت + و -</string>
     <string name="cards_incomplete">نام کارت، سرشماره و کلمهٔ هر قالب را پر کنید.</string>
     <string name="cards_delete_text">قالب‌های این کارت هم حذف می‌شوند. تراکنش‌هایی که تا حالا پیدا شده‌اند می‌مانند.</string>
+    <string name="cards_balance_after">متن قبل از موجودی</string>
+    <string name="cards_balance_after_help">مثل «مانده». اگر پیامک‌های بانک موجودی ندارند، خالی بگذارید.</string>
+    <string name="cards_test_balance">موجودی: %s</string>
+    <string name="cards_test_no_balance">پیدا نشد</string>
 </resources>

@@ -9,6 +9,8 @@ data class Card(
     /** The account number as the SMS shows it. Blank when the SMS do not contain one. */
     val accountNumber: String = "",
     val currency: Currency = Currency.IRR,
+    /** The account balance is the first number after this text. Blank when the SMS do not show it. */
+    val balanceAfter: String = "مانده",
     val templates: List<SmsTemplate> = listOf(SmsTemplate()),
 ) {
     val isComplete: Boolean

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dashboard_title">داشبورد</string>
+    <string name="dashboard_guide">راهنما</string>
+    <string name="dashboard_no_cards_title">اول کارت بانکی را اضافه کنید</string>
+    <string name="dashboard_no_cards">سرشماره و شمارهٔ حساب را وارد کنید تا موجودی و تراکنش‌ها از پیامک‌های بانک پیدا شوند.</string>
+    <string name="dashboard_add_card">افزودن کارت</string>
+    <string name="dashboard_read_guide">خواندن راهنما</string>
+    <string name="dashboard_permission_title">مجوز پیامک لازم است</string>
+    <string name="dashboard_permission_text">موجودی و تراکنش‌ها از پیامک‌های بانک خوانده می‌شوند. اگر پنجرهٔ مجوز باز نشد، آن را در تنظیمات برنامه فعال کنید.</string>
+    <string name="dashboard_permission_allow">اجازه می‌دهم</string>
+    <string name="dashboard_total_balance">موجودی کل</string>
+    <string name="dashboard_unknown">نامشخص</string>
+    <string name="dashboard_balance_missing">مانده در پیامک‌ها پیدا نشد</string>
+    <string name="dashboard_balance_date">طبق پیامک %s</string>
+    <string name="dashboard_since_salary">از حقوق تا امروز</string>
+    <string name="dashboard_this_month">این ماه</string>
+    <string name="dashboard_since">از %s</string>
+    <string name="dashboard_income">درآمد</string>
+    <string name="dashboard_spending">خروجی</string>
+    <string name="dashboard_salary_help">برای محاسبه از حقوق تا حقوق، واریز حقوق را باز کنید و «حقوق» را بزنید یا در یادداشت بنویسید.</string>
+    <string name="dashboard_salary_overdue">بیش از یک ماه از آخرین حقوق گذشته است. اگر حقوق تازه واریز شده، آن را باز کنید و «حقوق» را بزنید.</string>
+    <string name="dashboard_recent">آخرین تراکنش‌ها</string>
+    <string name="dashboard_all_bills">همه</string>
+    <plurals name="dashboard_without_cards">
+        <item quantity="one">بدون %d کارت که مانده‌اش نامشخص است</item>
+        <item quantity="other">بدون %d کارت که مانده‌شان نامشخص است</item>
+    </plurals>
+    <plurals name="dashboard_payment_suggestions">
+        <item quantity="one">%d برداشت شبیه قسط‌های شماست. برای بررسی بزنید.</item>
+        <item quantity="other">%d برداشت شبیه قسط‌های شماست. برای بررسی بزنید.</item>
+    </plurals>
+</resources>

@@ -25,6 +25,7 @@ class RoomCardRepository(database: BillingDatabase) : CardRepository {
             accountNumber = card.accountNumber.trim(),
             currencyCode = card.currency.name,
             sender = card.sender.trim(),
+            balanceAfter = card.balanceAfter.trim(),
         ),
         templates = card.templates.mapIndexed { position, template ->
             TemplateEntity(
@@ -47,6 +48,7 @@ private fun CardWithTemplates.toDomain() = Card(
     sender = card.sender,
     accountNumber = card.accountNumber,
     currency = Currency.valueOf(card.currencyCode),
+    balanceAfter = card.balanceAfter,
     templates = templates.sortedBy { it.position }.map {
         SmsTemplate(it.containsText, it.amountAfter, TransactionType.valueOf(it.type), it.category)
     },

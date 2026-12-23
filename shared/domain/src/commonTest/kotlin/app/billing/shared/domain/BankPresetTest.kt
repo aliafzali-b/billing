@@ -9,6 +9,7 @@ class BankPresetTest {
     private fun parse(preset: BankPreset, account: String, body: String): Pair<TransactionType, Long>? {
         val card = Card(1, "Main", "BANK", accountNumber = account, templates = preset.templates)
         return TemplateBillParser(listOf(card)).parse(SmsMessage("BANK", body, 1))
+            ?.also { assertEquals(9_876_543L, it.balance?.minorUnits) }
             ?.let { it.type to it.amount.minorUnits }
     }
 

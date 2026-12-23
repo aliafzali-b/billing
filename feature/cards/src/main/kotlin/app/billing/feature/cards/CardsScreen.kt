@@ -42,11 +42,10 @@ internal class CardsViewModel(repository: CardRepository) : ViewModel() {
 
 /** [onEditCard] receives [BankCard.NEW_ID] when the user adds a card. */
 @Composable
-fun CardsRoute(onBack: () -> Unit, onEditCard: (Long) -> Unit) {
+fun CardsRoute(onEditCard: (Long) -> Unit) {
     val cards by koinViewModel<CardsViewModel>().cards.collectAsStateWithLifecycle()
     AppScreen(
         title = stringResource(R.string.cards_title),
-        onBack = onBack,
         floatingActionButton = {
             ExtendedFloatingActionButton(onClick = { onEditCard(BankCard.NEW_ID) }) {
                 AppIcon(AppIcon.ADD, description = null, Modifier.padding(end = 8.dp))

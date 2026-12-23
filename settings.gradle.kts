@@ -26,6 +26,7 @@ include(
     ":core:sms",
     ":feature:bills",
     ":feature:cards",
+    ":feature:dashboard",
     ":feature:guide",
     ":feature:installments",
     ":shared:data",

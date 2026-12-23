@@ -58,6 +58,7 @@ dependencies {
     implementation(project(":core:sms"))
     implementation(project(":feature:bills"))
     implementation(project(":feature:cards"))
+    implementation(project(":feature:dashboard"))
     implementation(project(":feature:guide"))
     implementation(project(":feature:installments"))
     implementation(project(":shared:di"))

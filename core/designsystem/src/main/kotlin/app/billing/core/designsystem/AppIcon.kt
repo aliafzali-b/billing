@@ -9,6 +9,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 
 enum class AppIcon(@param:DrawableRes internal val resource: Int) {
+    HOME(R.drawable.ic_home),
+    LIST(R.drawable.ic_list),
     BACK(R.drawable.ic_back),
     ADD(R.drawable.ic_add),
     INCOMING(R.drawable.ic_incoming),

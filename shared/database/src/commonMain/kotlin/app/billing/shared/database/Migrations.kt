@@ -68,3 +68,13 @@ internal val MIGRATION_4_5 = Migration(4, 5) { connection ->
             "FOREIGN KEY(planId) REFERENCES installment_plans(id) ON UPDATE NO ACTION ON DELETE CASCADE)",
     ).forEach(connection::execSQL)
 }
+
+/** Adds the balance that a bank SMS shows, and the card a bill belongs to. The next scan fills both in. */
+internal val MIGRATION_5_6 = Migration(5, 6) { connection ->
+    listOf(
+        "ALTER TABLE bills ADD COLUMN cardId INTEGER NOT NULL DEFAULT 0",
+        "ALTER TABLE bills ADD COLUMN balanceMinorUnits INTEGER",
+        "ALTER TABLE cards ADD COLUMN balanceAfter TEXT NOT NULL DEFAULT ''",
+        "UPDATE cards SET balanceAfter = 'مانده'",
+    ).forEach(connection::execSQL)
+}

@@ -4,10 +4,7 @@ import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
 import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -18,7 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -46,25 +42,21 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.billing.core.designsystem.AppIcon
 import app.billing.core.designsystem.AppScreen
+import app.billing.core.designsystem.BillRow
 import app.billing.core.designsystem.EmptyState
 import app.billing.core.designsystem.formatDay
-import app.billing.core.designsystem.formatTime
-import app.billing.core.designsystem.label
 import app.billing.core.googleauth.rememberSheetAccessLauncher
 import app.billing.shared.domain.Bill
-import app.billing.shared.domain.TransactionType
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun BillsRoute(
     onManageCards: () -> Unit,
-    onOpenInstallments: () -> Unit,
     onOpenGuide: () -> Unit,
     onEditBill: (String) -> Unit,
 ) {
     val viewModel = koinViewModel<BillsViewModel>()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val paymentSuggestions by viewModel.paymentSuggestions.collectAsStateWithLifecycle()
     val smsPermission = rememberLauncherForActivityResult(RequestPermission(), viewModel::onSmsPermissionResult)
     val requestSheetAccess = rememberSheetAccessLauncher(viewModel::onSheetAccessResult)
 
@@ -79,9 +71,7 @@ fun BillsRoute(
 
     BillsScreen(
         state = state,
-        paymentSuggestions = paymentSuggestions,
         onManageCards = onManageCards,
-        onOpenInstallments = onOpenInstallments,
         onOpenGuide = onOpenGuide,
         onEditBill = onEditBill,
         onAutoSendChange = { enabled ->
@@ -100,9 +90,7 @@ fun BillsRoute(
 @Composable
 private fun BillsScreen(
     state: BillsUiState,
-    paymentSuggestions: Int,
     onManageCards: () -> Unit,
-    onOpenInstallments: () -> Unit,
     onOpenGuide: () -> Unit,
     onEditBill: (String) -> Unit,
     onAutoSendChange: (Boolean) -> Unit,
@@ -114,12 +102,6 @@ private fun BillsScreen(
     AppScreen(
         title = stringResource(R.string.bills_title),
         actions = {
-            IconButton(onClick = onOpenInstallments) {
-                AppIcon(AppIcon.CALENDAR, stringResource(R.string.bills_installments))
-            }
-            IconButton(onClick = onManageCards) {
-                AppIcon(AppIcon.CARD, stringResource(R.string.bills_manage_cards))
-            }
             IconButton(onClick = onOpenGuide) { AppIcon(AppIcon.HELP, stringResource(R.string.bills_guide)) }
         },
     ) { innerPadding ->
@@ -144,7 +126,6 @@ private fun BillsScreen(
 
             item { Controls(state, onAutoSendChange, onScan, onSend) }
             if (state.status != Status.Idle) item { StatusMessage(state.status) }
-            if (paymentSuggestions > 0) item { SuggestionsMessage(paymentSuggestions, onOpenInstallments) }
 
             if (state.bills.isEmpty()) {
                 item {
@@ -272,102 +253,5 @@ private fun StatusMessage(status: Status) {
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun SuggestionsMessage(count: Int, onClick: () -> Unit) {
-    Card(
-        onClick = onClick,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-            contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-        ),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Text(
-            text = pluralStringResource(R.plurals.bills_payment_suggestions, count, count),
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-        )
-    }
-}
-
-@Composable
-private fun BillRow(bill: Bill, onClick: () -> Unit) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            BillSummary(bill)
-            val details = with(bill.details) {
-                (listOf(category) + tags.map { "#$it" } + note).filter(String::isNotEmpty)
-            }
-            if (details.isEmpty()) {
-                Text(
-                    text = stringResource(R.string.bills_add_category),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            } else {
-                Text(
-                    text = details.joinToString(" · "),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-internal fun BillSummary(bill: Bill, showDay: Boolean = false) {
-    val colors = MaterialTheme.colorScheme
-    val isDeposit = bill.type == TransactionType.DEPOSIT
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Box(
-            modifier = Modifier
-                .size(40.dp)
-                .background(if (isDeposit) colors.tertiaryContainer else colors.surfaceVariant, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            AppIcon(
-                icon = if (isDeposit) AppIcon.INCOMING else AppIcon.OUTGOING,
-                description = null,
-                modifier = Modifier.size(20.dp),
-                tint = if (isDeposit) colors.onTertiaryContainer else colors.onSurfaceVariant,
-            )
-        }
-        Column(Modifier.weight(1f)) {
-            Text(
-                text = bill.amount.label(),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = if (isDeposit) colors.tertiary else colors.onSurface,
-            )
-            Text(
-                text = "${bill.type.label()} · ${bill.cardName.ifEmpty { bill.sender }}",
-                style = MaterialTheme.typography.bodyMedium,
-                color = colors.onSurfaceVariant,
-            )
-            if (showDay) {
-                Text(
-                    text = formatDay(bill.receivedAtEpochMillis),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.onSurfaceVariant,
-                )
-            }
-        }
-        Text(
-            text = formatTime(bill.receivedAtEpochMillis),
-            style = MaterialTheme.typography.bodySmall,
-            color = colors.onSurfaceVariant,
-        )
     }
 }

@@ -69,6 +69,7 @@ class MigrationTest {
             val card = database.cardDao().observeAll().first().single()
             assertEquals(setOf("ACME", "OTHER"), card.card.sender.split(",").toSet())
             assertEquals("IRR", card.card.currencyCode)
+            assertEquals("مانده", card.card.balanceAfter)
             assertEquals(TemplateEntity(1, 0, "paid", "", "DEPOSIT"), card.templates.minBy { it.position })
             assertEquals(3, card.templates.size)
         } finally {

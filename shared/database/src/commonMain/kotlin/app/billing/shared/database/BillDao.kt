@@ -34,6 +34,7 @@ interface BillDao {
                 bill.currencyCode,
                 bill.category,
             )
+            updateBalance(bill.id, bill.cardId, bill.balanceMinorUnits)
         }
         isNew
     }
@@ -56,6 +57,13 @@ interface BillDao {
         currencyCode: String,
         category: String,
     )
+
+    /** Also for bills in the sheet, because the sheet does not contain these values. */
+    @Query(
+        "UPDATE bills SET cardId = :cardId, balanceMinorUnits = :balanceMinorUnits " +
+            "WHERE id = :id AND (cardId != :cardId OR balanceMinorUnits IS NOT :balanceMinorUnits)",
+    )
+    suspend fun updateBalance(id: String, cardId: Long, balanceMinorUnits: Long?)
 
     @Query(
         "UPDATE bills SET category = :category, tags = :tags, note = :note, isEdited = 1, needsUpdate = 1 " +

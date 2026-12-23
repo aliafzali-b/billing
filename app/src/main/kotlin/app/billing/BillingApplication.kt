@@ -7,6 +7,7 @@ import app.billing.core.reminders.remindersModule
 import app.billing.core.sms.smsModule
 import app.billing.feature.bills.billsModule
 import app.billing.feature.cards.cardsModule
+import app.billing.feature.dashboard.dashboardModule
 import app.billing.feature.installments.installmentsModule
 import app.billing.shared.di.androidSharedModule
 import app.billing.shared.di.sharedModule
@@ -25,6 +26,7 @@ internal val appModule = module {
         smsModule,
         billsModule,
         cardsModule,
+        dashboardModule,
         installmentsModule,
     )
 }

@@ -54,13 +54,12 @@ import org.koin.compose.viewmodel.koinViewModel
 
 /** [onEditPlan] receives [InstallmentPlan.NEW_ID] when the user adds a plan. */
 @Composable
-fun InstallmentsRoute(onBack: () -> Unit, onEditPlan: (Long) -> Unit) {
+fun InstallmentsRoute(onEditPlan: (Long) -> Unit) {
     val viewModel = koinViewModel<InstallmentsViewModel>()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     AppScreen(
         title = stringResource(R.string.installments_title),
-        onBack = onBack,
         floatingActionButton = {
             ExtendedFloatingActionButton(onClick = { onEditPlan(InstallmentPlan.NEW_ID) }) {
                 AppIcon(AppIcon.ADD, description = null, Modifier.padding(end = 8.dp))

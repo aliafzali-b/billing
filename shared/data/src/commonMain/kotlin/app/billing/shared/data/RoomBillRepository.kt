@@ -36,6 +36,8 @@ private fun BillEntity.toDomain() = Bill(
     amount = Money(amountMinorUnits, Currency.valueOf(currencyCode)),
     receivedAtEpochMillis = receivedAtEpochMillis,
     details = BillDetails(category, parseTags(tags), note),
+    cardId = cardId,
+    balance = balanceMinorUnits?.let { Money(it, Currency.valueOf(currencyCode)) },
 )
 
 private fun Bill.toEntity() = BillEntity(
@@ -49,4 +51,6 @@ private fun Bill.toEntity() = BillEntity(
     category = details.category,
     tags = details.tags.joinToString(),
     note = details.note,
+    cardId = cardId,
+    balanceMinorUnits = balance?.minorUnits,
 )

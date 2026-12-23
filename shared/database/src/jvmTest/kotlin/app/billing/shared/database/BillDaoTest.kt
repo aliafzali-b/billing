@@ -48,6 +48,18 @@ class BillDaoTest {
     }
 
     @Test
+    fun scanningAgainFillsInTheBalanceOfSentBills() = runTest {
+        dao.save(listOf(bill("a", at = 1)))
+        database.sheetDao().markSent(listOf("a"))
+        dao.save(listOf(bill("a", at = 1).copy(cardId = 4, balanceMinorUnits = 900)))
+
+        val stored = dao.observeAll().first().single()
+        assertEquals(4L, stored.cardId)
+        assertEquals(900L, stored.balanceMinorUnits)
+        assertEquals(0, dao.observeUnsentCount().first())
+    }
+
+    @Test
     fun anEditDuringSendingStaysWaiting() = runTest {
         val sheetDao = database.sheetDao()
         dao.save(listOf(bill("a", at = 1)))

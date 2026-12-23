@@ -62,6 +62,9 @@ fun CardEditorRoute(cardId: Long, onDone: () -> Unit) {
             Field(R.string.cards_account, card.accountNumber, R.string.cards_account_help, isCode = true) {
                 viewModel.edit { copy(accountNumber = it) }
             }
+            Field(R.string.cards_balance_after, card.balanceAfter, R.string.cards_balance_after_help) {
+                viewModel.edit { copy(balanceAfter = it) }
+            }
             Choices(Currency.entries, card.currency, { it.label() }) { viewModel.edit { copy(currency = it) } }
         }
 
@@ -158,6 +161,10 @@ private fun SampleTester(viewModel: CardEditorViewModel) {
                 style = MaterialTheme.typography.titleMedium,
                 color = with(MaterialTheme.colorScheme) { if (result == null) error else tertiary },
             )
+            if (result != null) {
+                val balance = result.balance?.label() ?: stringResource(R.string.cards_test_no_balance)
+                Text(stringResource(R.string.cards_test_balance, balance))
+            }
         }
     }
 }

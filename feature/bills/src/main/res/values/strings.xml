@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="bills_title">تراکنش‌ها</string>
-    <string name="bills_manage_cards">کارت‌ها</string>
     <string name="bills_guide">راهنما</string>
     <string name="bills_auto_send">ارسال خودکار</string>
     <string name="bills_scan">بررسی پیامک‌ها</string>
@@ -24,17 +23,12 @@
     <string name="bills_send_failed">تراکنش‌ها ارسال نشدند، ولی روی گوشی ذخیره هستند.</string>
     <string name="bills_open_sheet">باز کردن شیت</string>
     <string name="bills_edit_title">تراکنش</string>
-    <string name="bills_details_title">جزئیات</string>
-    <string name="bills_add_category">برای افزودن دسته بزنید</string>
+    <string name="bills_details_title">دسته و تگ (اختیاری)</string>
     <string name="bills_category">دسته</string>
     <string name="bills_tags">تگ‌ها</string>
     <string name="bills_tags_help">بین تگ‌ها ویرگول بگذارید.</string>
     <string name="bills_note">یادداشت</string>
-    <string name="bills_installments">اقساط</string>
-    <plurals name="bills_payment_suggestions">
-        <item quantity="one">%d برداشت شبیه قسط‌های شماست. برای بررسی بزنید.</item>
-        <item quantity="other">%d برداشت شبیه قسط‌های شماست. برای بررسی بزنید.</item>
-    </plurals>
+    <string name="bills_note_hint">بابت چه بود؟</string>
     <plurals name="bills_found">
         <item quantity="one">%d تراکنش جدید پیدا شد</item>
         <item quantity="other">%d تراکنش جدید پیدا شد</item>

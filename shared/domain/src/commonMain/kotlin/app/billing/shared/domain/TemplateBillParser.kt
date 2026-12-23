@@ -22,6 +22,8 @@ class TemplateBillParser(private val cards: List<Card>) {
                     amount = Money(amount, card.currency),
                     receivedAtEpochMillis = message.receivedAtEpochMillis,
                     details = BillDetails(category = template.category),
+                    cardId = card.id,
+                    balance = balanceIn(text, card)?.let { Money(it, card.currency) },
                 )
             }
         }
@@ -36,10 +38,24 @@ class TemplateBillParser(private val cards: List<Card>) {
         val anchor = normalize(template.amountAfter).ifEmpty { containsText }
         val anchorStart = text.indexOf(anchor, ignoreCase = true)
         if (anchorStart < 0) return null
-        val number = NUMBER.find(text, startIndex = anchorStart + anchor.length)?.value ?: return null
-        // Rejects unclear numbers instead of guessing, for example a date.
-        return if (WHOLE_NUMBER.matches(number)) number.filter { it in '0'..'9' }.toLongOrNull() else null
+        return NUMBER.find(text, startIndex = anchorStart + anchor.length)?.value?.let(::wholeNumberIn)
     }
+
+    private fun balanceIn(text: String, card: Card): Long? {
+        val anchor = normalize(card.balanceAfter).ifEmpty { return null }
+        val anchorStart = text.indexOf(anchor, ignoreCase = true)
+        if (anchorStart < 0) return null
+        val afterAnchor = text.substring(anchorStart + anchor.length)
+        val number = NUMBER.find(afterAnchor) ?: return null
+        val between = afterAnchor.substring(0, number.range.first)
+        // A distant number is probably a date, and a minus sign could mean a debt or just a separator.
+        if (between.length > MAX_BALANCE_DISTANCE || '-' in between) return null
+        return wholeNumberIn(number.value)
+    }
+
+    /** Rejects unclear numbers instead of guessing, for example 1.2.3.4. */
+    private fun wholeNumberIn(number: String): Long? =
+        if (WHOLE_NUMBER.matches(number)) number.filter { it in '0'..'9' }.toLongOrNull() else null
 
     private fun wholeNumber(account: String) =
         Regex("(?<![0-9])" + Regex.escape(account) + "(?![0-9])", RegexOption.IGNORE_CASE)
@@ -63,6 +79,7 @@ class TemplateBillParser(private val cards: List<Card>) {
     }
 
     private companion object {
+        const val MAX_BALANCE_DISTANCE = 15
         val NUMBER = Regex("""[0-9](?:[0-9.,]*[0-9])?""")
         val WHOLE_NUMBER = Regex("""[0-9]+|[0-9]{1,3}(?:,[0-9]{2,3})*,[0-9]{3}|[0-9]{1,3}(?:\.[0-9]{3})+""")
         val PHONE_NUMBER = Regex("""\+?[0-9]+""")

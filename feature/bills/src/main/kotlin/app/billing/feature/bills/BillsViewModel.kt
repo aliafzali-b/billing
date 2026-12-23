@@ -9,7 +9,6 @@ import app.billing.shared.domain.BillRepository
 import app.billing.shared.domain.BillSheet
 import app.billing.shared.domain.CardRepository
 import app.billing.shared.domain.ImportBillsFromSms
-import app.billing.shared.domain.ObservePaymentSuggestions
 import app.billing.shared.domain.SendResult
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -50,7 +49,6 @@ internal class BillsViewModel(
     private val importBills: ImportBillsFromSms,
     private val billSheet: BillSheet,
     private val autoSend: AutoSend,
-    observePaymentSuggestions: ObservePaymentSuggestions,
 ) : ViewModel() {
     private val status = MutableStateFlow<Status>(Status.Idle)
 
@@ -62,10 +60,6 @@ internal class BillsViewModel(
         status,
         ::BillsUiState,
     ).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), BillsUiState())
-
-    /** How many transactions look like the payment of an installment. */
-    val paymentSuggestions: StateFlow<Int> = observePaymentSuggestions().map { it.size }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
     fun onSmsPermissionResult(granted: Boolean) {
         if (!granted) {

@@ -16,6 +16,7 @@ bank card, and sends them to a Google Sheet in the user's own account. The app i
 | `feature:bills` | Transactions, with their category, tags and note |
 | `feature:cards` | Bank cards and their SMS templates |
 | `feature:guide` | In-app user guide |
+| `feature:dashboard` | First screen: balances, income and spending since the last salary |
 | `feature:installments` | Installment plans, due dates and payments |
 | `shared:domain` | Business rules and SMS parsing. No Android code. |
 | `shared:data` | Repository implementations |

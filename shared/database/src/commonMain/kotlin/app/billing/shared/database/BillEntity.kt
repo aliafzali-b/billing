@@ -23,4 +23,6 @@ data class BillEntity(
     @ColumnInfo(defaultValue = "0") val isEdited: Boolean = false,
     /** True while the sheet does not have the latest details. */
     @ColumnInfo(defaultValue = "0") val needsUpdate: Boolean = false,
+    @ColumnInfo(defaultValue = "0") val cardId: Long = 0,
+    val balanceMinorUnits: Long? = null,
 )

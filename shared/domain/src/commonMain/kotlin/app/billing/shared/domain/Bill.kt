@@ -12,6 +12,9 @@ data class Bill(
     val amount: Money,
     val receivedAtEpochMillis: Long,
     val details: BillDetails = BillDetails(),
+    val cardId: Long = Card.NEW_ID,
+    /** The account balance after this transaction, or null when the SMS does not show it clearly. */
+    val balance: Money? = null,
 )
 
 /** What the user adds to a transaction. The category may start as the template's default. */

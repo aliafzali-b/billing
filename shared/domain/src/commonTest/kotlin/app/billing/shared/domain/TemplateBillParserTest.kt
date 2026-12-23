@@ -81,6 +81,18 @@ class TemplateBillParserTest {
     }
 
     @Test
+    fun readsTheBalanceOnlyWhenItIsClear() {
+        fun balance(end: String, card: Card = this.card) = parse("واریز 5,000 $end", card)?.balance?.minorUnits
+        assertEquals(9_876_543, balance("مانده9,876,543 05/01/02"))
+        assertEquals(700, balance("موجودی: 700", card.copy(balanceAfter = "موجودی")))
+        assertNull(balance("05/01/02-11:30"))
+        assertNull(balance("مانده -700"))
+        assertNull(balance("مانده در این پیامک اعلام نمی‌شود 05/01/02"))
+        assertNull(balance("مانده 700", card.copy(balanceAfter = "")))
+        assertEquals(1, parse("واریز 5,000")?.cardId)
+    }
+
+    @Test
     fun rejectsUnclearNumbers() {
         assertEquals(1000, parse("واریز 1,000.")?.amount?.minorUnits)
         assertEquals(1234567, parse("واریز 1.234.567")?.amount?.minorUnits)

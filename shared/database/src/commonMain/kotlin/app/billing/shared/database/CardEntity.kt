@@ -14,6 +14,7 @@ data class CardEntity(
     val accountNumber: String,
     val currencyCode: String,
     @ColumnInfo(defaultValue = "") val sender: String = "",
+    @ColumnInfo(defaultValue = "") val balanceAfter: String = "",
 )
 
 @Entity(
