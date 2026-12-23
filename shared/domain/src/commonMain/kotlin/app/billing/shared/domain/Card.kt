@@ -9,7 +9,19 @@ data class Card(
     val templates: List<SmsTemplate> = listOf(SmsTemplate()),
 ) {
     val isComplete: Boolean
-        get() = name.isNotBlank() && templates.isNotEmpty() && templates.all(SmsTemplate::isComplete)
+        get() = name.isNotBlank() && templates.isNotEmpty() &&
+            withFilledSenders().templates.all(SmsTemplate::isComplete)
+
+    /** In the editor, an empty sender means "same as the template above". Call this before saving. */
+    fun withFilledSenders(): Card {
+        var sender = ""
+        return copy(
+            templates = templates.map { template ->
+                if (template.sender.isNotBlank()) sender = template.sender
+                template.copy(sender = sender)
+            },
+        )
+    }
 
     companion object {
         const val NEW_ID = 0L

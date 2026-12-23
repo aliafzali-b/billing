@@ -6,9 +6,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.billing.shared.domain.BankPreset
 import app.billing.shared.domain.Bill
 import app.billing.shared.domain.Card
 import app.billing.shared.domain.CardRepository
+import app.billing.shared.domain.Currency
 import app.billing.shared.domain.SmsMessage
 import app.billing.shared.domain.SmsTemplate
 import app.billing.shared.domain.TemplateBillParser
@@ -27,11 +29,13 @@ internal class CardEditorViewModel(
     var sampleSms by mutableStateOf("")
 
     val sampleResult: Bill? by derivedStateOf {
-        card?.let { card ->
+        card?.withFilledSenders()?.let { card ->
             val parser = TemplateBillParser(listOf(card))
             card.templates.firstNotNullOfOrNull { parser.parse(SmsMessage(it.sender, sampleSms, 0)) }
         }
     }
+
+    private var presetName = ""
 
     init {
         if (cardId != Card.NEW_ID) {
@@ -45,6 +49,18 @@ internal class CardEditorViewModel(
         card = card?.change()
     }
 
+    /** Keeps a name the user typed, but replaces one that came from another preset. */
+    fun applyPreset(preset: BankPreset, bankName: String) {
+        edit {
+            copy(
+                name = if (name.isBlank() || name == presetName) bankName else name,
+                currency = Currency.IRR,
+                templates = preset.templates,
+            )
+        }
+        presetName = bankName
+    }
+
     fun editTemplate(index: Int, change: SmsTemplate.() -> SmsTemplate) = edit {
         copy(templates = templates.mapIndexed { i, template -> if (i == index) template.change() else template })
     }
@@ -52,7 +68,7 @@ internal class CardEditorViewModel(
     fun save(onDone: () -> Unit) {
         val card = card?.takeIf(Card::isComplete) ?: return
         viewModelScope.launch {
-            repository.save(card)
+            repository.save(card.withFilledSenders())
             onDone()
         }
     }

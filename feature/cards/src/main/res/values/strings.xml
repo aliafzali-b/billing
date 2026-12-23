@@ -9,8 +9,13 @@
     <string name="cards_delete">Delete card</string>
     <string name="cards_name">Card name</string>
     <string name="cards_match_text">Text in every SMS of this card</string>
-    <string name="cards_match_text_help">Optional. Use it when two cards share a sender, for example the last digits of the account.</string>
+    <string name="cards_match_text_help">Recommended. Enter the account number exactly as the SMS shows it, so other messages and other cards are not mixed in.</string>
     <string name="cards_sender">Sender number or name</string>
+    <string name="cards_sender_help">Empty means the same sender as the template above.</string>
+    <string name="cards_preset_title">Start with a ready-made bank template:</string>
+    <string name="cards_bank_mellat">Bank Mellat</string>
+    <string name="cards_bank_sepah">Bank Sepah</string>
+    <string name="cards_bank_resalat">Bank Resalat</string>
     <string name="cards_contains">SMS contains</string>
     <string name="cards_amount_after">Text before the amount</string>
     <string name="cards_amount_after_help">Optional. When empty, the first number after the text above is the amount.</string>

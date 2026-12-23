@@ -9,8 +9,13 @@
     <string name="cards_delete">حذف کارت</string>
     <string name="cards_name">نام کارت</string>
     <string name="cards_match_text">متنی که در همهٔ پیامک‌های این کارت هست</string>
-    <string name="cards_match_text_help">اختیاری. وقتی دو کارت از یک سرشماره پیامک دارند، مثلاً رقم‌های آخر حساب را بنویسید.</string>
+    <string name="cards_match_text_help">پیشنهاد می‌شود. شمارهٔ حساب را دقیقاً همان‌طور که در پیامک می‌آید بنویسید تا با پیامک‌ها و کارت‌های دیگر قاطی نشود.</string>
     <string name="cards_sender">سرشماره یا نام فرستنده</string>
+    <string name="cards_sender_help">اگر خالی باشد، همان سرشمارهٔ قالب بالایی استفاده می‌شود.</string>
+    <string name="cards_preset_title">شروع با قالب آمادهٔ بانک:</string>
+    <string name="cards_bank_mellat">بانک ملت</string>
+    <string name="cards_bank_sepah">بانک سپه</string>
+    <string name="cards_bank_resalat">بانک رسالت</string>
     <string name="cards_contains">پیامک شامل این متن باشد</string>
     <string name="cards_amount_after">متن قبل از مبلغ</string>
     <string name="cards_amount_after_help">اختیاری. اگر خالی باشد، اولین عدد بعد از متن بالا مبلغ حساب می‌شود.</string>

@@ -18,6 +18,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -26,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.billing.core.designsystem.label
+import app.billing.shared.domain.BankPreset
 import app.billing.shared.domain.Currency
 import app.billing.shared.domain.SmsTemplate
 import app.billing.shared.domain.TransactionType
@@ -61,6 +63,8 @@ fun CardEditorRoute(cardId: Long, onDone: () -> Unit) {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            if (card.id == BankCard.NEW_ID) PresetPicker(viewModel::applyPreset)
+
             Field(R.string.cards_name, card.name) { viewModel.edit { copy(name = it) } }
             Field(R.string.cards_match_text, card.matchText, R.string.cards_match_text_help) {
                 viewModel.edit { copy(matchText = it) }
@@ -70,6 +74,7 @@ fun CardEditorRoute(cardId: Long, onDone: () -> Unit) {
             card.templates.forEachIndexed { index, template ->
                 TemplateEditor(
                     template = template,
+                    senderHelp = if (index == 0) null else R.string.cards_sender_help,
                     onEdit = { change -> viewModel.editTemplate(index, change) },
                     onRemove = {
                         viewModel.edit { copy(templates = templates.filterIndexed { i, _ -> i != index }) }
@@ -78,10 +83,7 @@ fun CardEditorRoute(cardId: Long, onDone: () -> Unit) {
             }
             OutlinedButton(
                 onClick = {
-                    // Templates of one card usually share a sender.
-                    viewModel.edit {
-                        copy(templates = templates + SmsTemplate(sender = templates.lastOrNull()?.sender.orEmpty()))
-                    }
+                    viewModel.edit { copy(templates = templates + SmsTemplate()) }
                 },
             ) {
                 Text(stringResource(R.string.cards_add_template))
@@ -98,15 +100,34 @@ fun CardEditorRoute(cardId: Long, onDone: () -> Unit) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PresetPicker(onPick: (BankPreset, String) -> Unit) {
+    Text(stringResource(R.string.cards_preset_title))
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        BankPreset.entries.forEach { preset ->
+            val bankName = stringResource(
+                when (preset) {
+                    BankPreset.MELLAT -> R.string.cards_bank_mellat
+                    BankPreset.SEPAH -> R.string.cards_bank_sepah
+                    BankPreset.RESALAT -> R.string.cards_bank_resalat
+                },
+            )
+            SuggestionChip(onClick = { onPick(preset, bankName) }, label = { Text(bankName) })
+        }
+    }
+}
+
 @Composable
 private fun TemplateEditor(
     template: SmsTemplate,
+    @StringRes senderHelp: Int?,
     onEdit: (SmsTemplate.() -> SmsTemplate) -> Unit,
     onRemove: () -> Unit,
 ) {
     Card {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Field(R.string.cards_sender, template.sender) { onEdit { copy(sender = it) } }
+            Field(R.string.cards_sender, template.sender, senderHelp) { onEdit { copy(sender = it) } }
             Field(R.string.cards_contains, template.containsText) { onEdit { copy(containsText = it) } }
             Field(R.string.cards_amount_after, template.amountAfter, R.string.cards_amount_after_help) {
                 onEdit { copy(amountAfter = it) }
