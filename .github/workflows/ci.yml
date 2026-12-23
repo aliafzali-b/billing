@@ -17,9 +17,10 @@ jobs:
   tests:
     uses: ./.github/workflows/tests.yml
 
+  # Runs next to the tests, not after them, so the APK is ready sooner. Check that the whole run is
+  # green before sharing the APK with others.
   debug-apk:
     name: Debug APK
-    needs: tests
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -35,10 +36,6 @@ jobs:
         env:
           VERSION_CODE: ${{ github.run_number }}
 
-      # Finds missing R8 rules early. The result is unsigned and is not uploaded.
-      - name: Check that a release can be built
-        run: .github/scripts/gradle.sh :app:assembleRelease
-
       - uses: actions/upload-artifact@v7
         with:
           name: debug-apk
@@ -46,9 +43,24 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  # Finds missing R8 rules early. The result is unsigned and is not uploaded.
+  release-check:
+    name: Release build check
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Build release APK
+        run: .github/scripts/gradle.sh :app:assembleRelease
+
   summary:
     name: Summary
-    needs: [tests, debug-apk]
+    needs: [tests, debug-apk, release-check]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -56,16 +68,19 @@ jobs:
       - name: Report result
         env:
           TESTS: ${{ needs.tests.result }}
-          BUILD: ${{ needs.debug-apk.result }}
+          DEBUG: ${{ needs.debug-apk.result }}
+          RELEASE: ${{ needs.release-check.result }}
         run: |
           {
-            echo "| Step | Result |"
+            echo "| Check | Result |"
             echo "|---|---|"
             echo "| Tests and lint | $TESTS |"
-            echo "| Debug APK | $BUILD |"
+            echo "| Debug APK | $DEBUG |"
+            echo "| Release build check | $RELEASE |"
           } >> "$GITHUB_STEP_SUMMARY"
-          if [ "$TESTS" != success ]; then
-            echo "::error::Tests or lint: $TESTS. Open the failed step, or download the test-reports artifact."
-          elif [ "$BUILD" != success ]; then
-            echo "::error::Debug APK build: $BUILD. Open the 'Build debug APK' step for the cause."
-          fi
+          for result in "Tests and lint: $TESTS" "Debug APK: $DEBUG" "Release build check: $RELEASE"; do
+            case "$result" in
+              *": success") ;;
+              *) echo "::error::$result. The cause is shown in that job's annotations." ;;
+            esac
+          done

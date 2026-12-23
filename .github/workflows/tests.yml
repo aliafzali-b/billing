@@ -19,20 +19,12 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v6
 
-      - name: Shared tests (domain, database)
-        run: .github/scripts/gradle.sh jvmTest --continue
-
-      - name: Android unit tests
-        if: ${{ !cancelled() }}
-        run: .github/scripts/gradle.sh testDebugUnitTest --continue
-
-      - name: Android lint
-        if: ${{ !cancelled() }}
-        run: .github/scripts/gradle.sh :app:lintDebug
-
-      - name: Check that the domain still compiles for iOS
-        if: ${{ !cancelled() }}
-        run: .github/scripts/gradle.sh :shared:domain:compileKotlinIosArm64
+      # One Gradle run is faster than one per check. The iOS task keeps the domain free of Android code.
+      - name: Tests, lint and iOS compile check
+        run: >-
+          .github/scripts/gradle.sh
+          jvmTest testDebugUnitTest :app:lintDebug :shared:domain:compileKotlinIosArm64
+          --continue
 
       - name: Upload test and lint reports
         if: always()
