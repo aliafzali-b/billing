@@ -17,7 +17,12 @@ data class Dashboard(
 )
 
 /** [bill] is the newest transaction whose SMS showed a balance. */
-data class CardBalance(val card: Card, val bill: Bill?) {
+data class CardBalance(
+    val card: Card,
+    val bill: Bill?,
+    /** Where the transactions do not explain the balance, or null when there is too little to compare. */
+    val gaps: List<BalanceGap>? = null,
+) {
     val balance: Money? get() = bill?.balance
 }
 
@@ -40,7 +45,8 @@ private const val MAX_PERIOD_DAYS = 35
 fun dashboardOf(cards: List<Card>, bills: List<Bill>, nowEpochMillis: Long): Dashboard {
     val newestFirst = bills.sortedByDescending(Bill::receivedAtEpochMillis)
     val balances = cards.map { card ->
-        CardBalance(card, newestFirst.firstOrNull { it.cardId == card.id && it.balance != null })
+        val cardBills = newestFirst.filter { it.cardId == card.id }
+        CardBalance(card, cardBills.firstOrNull { it.balance != null }, findBalanceGaps(cardBills))
     }
     return Dashboard(
         cards = balances,

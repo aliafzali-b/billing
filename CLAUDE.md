@@ -42,7 +42,7 @@ See `README.md` for the module table, Google setup and release setup.
 - The app is Persian only and always right-to-left. User-visible text goes in `values/strings.xml`. Show dates and numbers with the helpers in `core:designsystem` (solar Hijri calendar, Persian digits).
 - Build screens from `AppScreen`, `FormScreen`, `Section` and `EmptyState` in `core:designsystem`.
 - Rial and toman are the only currencies.
-- A card balance is the one the bank writes in its newest SMS. Never calculate it from transactions, and never send it to the sheet.
+- A card balance is the one the bank writes in its newest SMS. Transactions only check it (`findBalanceGaps`), they never replace it. Never send it to the sheet.
 - The note is the main detail of a transaction. Show it before the category and tags, which are optional.
 - Use `SolarDate` for due dates. A bill never marks an installment as paid until the user confirms it.
 - Never tie the app to a Google account. No email address in code; the user chooses the account on their phone.

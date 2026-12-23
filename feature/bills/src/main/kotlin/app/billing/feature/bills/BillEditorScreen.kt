@@ -61,10 +61,12 @@ fun BillEditorRoute(billId: String, onDone: () -> Unit) {
 }
 
 /** The categories that change the numbers on the dashboard. */
-private fun quickCategories(type: TransactionType): List<String> = when (type) {
-    TransactionType.DEPOSIT -> listOf(SpecialCategory.SALARY, SpecialCategory.OWN_TRANSFER)
-    TransactionType.WITHDRAWAL -> listOf(SpecialCategory.OWN_TRANSFER)
-}
+private fun quickCategories(type: TransactionType): List<String> =
+    if (type == TransactionType.DEPOSIT) {
+        listOf(SpecialCategory.SALARY, SpecialCategory.OWN_TRANSFER)
+    } else {
+        listOf(SpecialCategory.OWN_TRANSFER)
+    }
 
 /** An empty note opens the keyboard at once, so writing it takes one tap. */
 @Composable

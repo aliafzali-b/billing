@@ -47,6 +47,8 @@ import app.billing.shared.domain.Period
 import org.koin.compose.viewmodel.koinViewModel
 import app.billing.shared.domain.Card as BankCard
 
+private const val SHOWN_GAPS = 3
+
 /** [onEditCard] receives [BankCard.NEW_ID] when the user adds a card. */
 @Composable
 fun DashboardRoute(
@@ -87,6 +89,7 @@ fun DashboardRoute(
             }
             if (dashboard.cards.isNotEmpty()) {
                 item { Balances(dashboard, onEditCard) }
+                if (dashboard.cards.any { it.gaps != null }) item { BalanceCheck(dashboard.cards) }
             }
             if (dashboard.cards.isNotEmpty() || dashboard.recentBills.isNotEmpty()) {
                 item { PeriodSection(dashboard.period) }
@@ -186,6 +189,52 @@ private fun CardBalanceRow(cardBalance: CardBalance, onClick: () -> Unit) {
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Bold,
         )
+    }
+}
+
+@Composable
+private fun BalanceCheck(cards: List<CardBalance>) {
+    val colors = MaterialTheme.colorScheme
+    Section(stringResource(R.string.dashboard_check_title)) {
+        cards.forEach { (card, _, gaps) ->
+            if (gaps == null) return@forEach
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(card.name, style = MaterialTheme.typography.titleSmall)
+                if (gaps.isEmpty()) {
+                    Text(
+                        text = stringResource(R.string.dashboard_check_ok),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.tertiary,
+                    )
+                }
+                gaps.take(SHOWN_GAPS).forEach { gap ->
+                    Text(
+                        text = stringResource(
+                            if (gap.isDeposit) R.string.dashboard_check_deposit else R.string.dashboard_check_withdrawal,
+                            gap.missing.label(),
+                            formatDay(gap.afterEpochMillis),
+                            formatDay(gap.untilEpochMillis),
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.error,
+                    )
+                }
+                val hidden = gaps.size - SHOWN_GAPS
+                if (hidden > 0) {
+                    Text(
+                        text = pluralStringResource(R.plurals.dashboard_check_more, hidden, hidden),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+            }
+        }
+        if (cards.any { !it.gaps.isNullOrEmpty() }) {
+            Text(
+                text = stringResource(R.string.dashboard_check_help),
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.onSurfaceVariant,
+            )
+        }
     }
 }
 

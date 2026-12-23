@@ -13,6 +13,15 @@
     <string name="dashboard_unknown">نامشخص</string>
     <string name="dashboard_balance_missing">مانده در پیامک‌ها پیدا نشد</string>
     <string name="dashboard_balance_date">طبق پیامک %s</string>
+    <string name="dashboard_check_title">کنترل موجودی</string>
+    <string name="dashboard_check_ok">موجودی با تراکنش‌ها جور است</string>
+    <string name="dashboard_check_withdrawal">%1$s برداشت ثبت نشده، بین %2$s و %3$s</string>
+    <string name="dashboard_check_deposit">%1$s واریز ثبت نشده، بین %2$s و %3$s</string>
+    <plurals name="dashboard_check_more">
+        <item quantity="one">و %d اختلاف قدیمی‌تر</item>
+        <item quantity="other">و %d اختلاف قدیمی‌تر</item>
+    </plurals>
+    <string name="dashboard_check_help">شاید پیامکی نرسیده یا با قالب‌ها جور نبوده، یا بانک کارمزد یا سودی بدون پیامک ثبت کرده است. این مبلغ‌ها در درآمد و خروجی حساب نشده‌اند.</string>
     <string name="dashboard_since_salary">از حقوق تا امروز</string>
     <string name="dashboard_this_month">این ماه</string>
     <string name="dashboard_since">از %s</string>
