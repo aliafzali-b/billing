@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminders_channel">یادآوری اقساط</string>
+    <string name="reminders_title">قسط %s</string>
+    <string name="reminders_due_today">%s · سررسید امروز است</string>
+    <string name="reminders_due_on">%1$s · سررسید %2$s</string>
+</resources>

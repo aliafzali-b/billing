@@ -1,5 +1,6 @@
 package app.billing.core.designsystem
 
+import android.content.res.Resources
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import app.billing.shared.domain.Currency
@@ -23,16 +24,22 @@ fun TransactionType.label(): String = stringResource(
 )
 
 /** The amount with Persian digits and separators, for example «۱٬۵۰۰٬۰۰۰ ریال». */
-@Composable
-fun Money.label(): String {
-    val number = NumberFormat.getIntegerInstance(PERSIAN).format(minorUnits)
-    return "$number ${currency.label()}"
-}
+fun Money.label(resources: Resources): String =
+    "${NumberFormat.getIntegerInstance(PERSIAN).format(minorUnits)} ${resources.getString(currency.labelResource)}"
 
 @Composable
-fun Currency.label(): String = stringResource(
-    when (this) {
+fun Money.label(): String =
+    "${NumberFormat.getIntegerInstance(PERSIAN).format(minorUnits)} ${currency.label()}"
+
+@Composable
+fun Currency.label(): String = stringResource(labelResource)
+
+private val Currency.labelResource: Int
+    get() = when (this) {
         Currency.IRR -> R.string.currency_rial
         Currency.IRT -> R.string.currency_toman
-    },
-)
+    }
+
+/** A number without separators, for example the year ۱۴۰۵. */
+fun formatPlainNumber(number: Int): String =
+    NumberFormat.getIntegerInstance(PERSIAN).apply { isGroupingUsed = false }.format(number)

@@ -30,6 +30,11 @@
     <string name="bills_tags">تگ‌ها</string>
     <string name="bills_tags_help">بین تگ‌ها ویرگول بگذارید.</string>
     <string name="bills_note">یادداشت</string>
+    <string name="bills_installments">اقساط</string>
+    <plurals name="bills_payment_suggestions">
+        <item quantity="one">%d برداشت شبیه قسط‌های شماست. برای بررسی بزنید.</item>
+        <item quantity="other">%d برداشت شبیه قسط‌های شماست. برای بررسی بزنید.</item>
+    </plurals>
     <plurals name="bills_found">
         <item quantity="one">%d تراکنش جدید پیدا شد</item>
         <item quantity="other">%d تراکنش جدید پیدا شد</item>

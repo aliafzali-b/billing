@@ -47,9 +47,9 @@ class TemplateBillParser(private val cards: List<Card>) {
     private fun isSameSender(first: String, second: String): Boolean =
         senderKey(first).let { it.isNotEmpty() && it == senderKey(second) }
 
-    /** Makes +98 2000, 0098 2000, 0 2000 and 2000 equal, and ignores spaces and letter case. */
+    /** Makes +98 2000, 0098 2000, 0 2000 and 2000 equal. In names, only letters and digits count. */
     private fun senderKey(sender: String): String {
-        val key = normalize(sender).replace(" ", "").lowercase()
+        val key = normalize(sender).filter { it.isLetterOrDigit() || it == '+' }.lowercase()
         return if (PHONE_NUMBER.matches(key)) key.replace(PHONE_PREFIX, "") else key
     }
 

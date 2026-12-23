@@ -22,6 +22,7 @@ private enum class Topic(@param:StringRes val title: Int, @param:StringRes val t
     SEND(R.string.guide_send_title, R.string.guide_send_text),
     AUTO(R.string.guide_auto_title, R.string.guide_auto_text),
     DETAILS(R.string.guide_details_title, R.string.guide_details_text),
+    INSTALLMENTS(R.string.guide_installments_title, R.string.guide_installments_text),
     PROBLEMS(R.string.guide_problems_title, R.string.guide_problems_text),
     PRIVACY(R.string.guide_privacy_title, R.string.guide_privacy_text),
 }

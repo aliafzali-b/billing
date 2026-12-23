@@ -3,7 +3,6 @@
     <string name="cards_title">کارت‌های بانکی</string>
     <string name="cards_add">افزودن کارت</string>
     <string name="cards_edit_title">ویرایش کارت</string>
-    <string name="cards_cancel">انصراف</string>
     <string name="cards_delete">حذف کارت</string>
     <string name="cards_name">نام کارت</string>
     <string name="cards_sender">سرشماره یا نام فرستنده</string>
@@ -24,12 +23,11 @@
     <string name="cards_empty">برای هر کارت، سرشمارهٔ بانک، شمارهٔ حساب و قالب پیامک‌ها را مشخص کنید.</string>
     <string name="cards_account_summary">حساب \u2068%s\u2069</string>
     <string name="cards_info_title">مشخصات کارت</string>
-    <string name="cards_sender_help">پیامک‌های بانک از این شماره یا نام می‌آیند. اگر چند تاست، بینشان ویرگول بگذارید.</string>
+    <string name="cards_sender_help">شماره یا نام انگلیسی بالای پیامک‌های بانک، مثل \u2068Bank Mellat\u2069. بزرگی حروف و فاصله مهم نیست. اگر چند تاست، بینشان ویرگول بگذارید.</string>
     <string name="cards_account">شمارهٔ حساب</string>
     <string name="cards_account_help">دقیقاً همان‌طور که در پیامک می‌آید. اگر پیامک‌ها شمارهٔ حساب ندارند، خالی بگذارید.</string>
     <string name="cards_templates_help">قالب‌ها مشخص می‌کنند هر پیامکِ این حساب چه نوع تراکنشی است. از بالا به پایین بررسی می‌شوند.</string>
     <string name="cards_contains_help">مثلاً برداشت، واریز یا علامت + و -</string>
     <string name="cards_incomplete">نام کارت، سرشماره و کلمهٔ هر قالب را پر کنید.</string>
-    <string name="cards_delete_title">«%s» حذف شود؟</string>
     <string name="cards_delete_text">قالب‌های این کارت هم حذف می‌شوند. تراکنش‌هایی که تا حالا پیدا شده‌اند می‌مانند.</string>
 </resources>

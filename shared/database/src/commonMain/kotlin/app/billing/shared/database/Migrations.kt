@@ -50,3 +50,21 @@ internal val MIGRATION_3_4 = Migration(3, 4) { connection ->
             "WHERE currencyCode NOT IN ('IRR', 'IRT')",
     ).forEach(connection::execSQL)
 }
+
+/** Adds installment plans. */
+internal val MIGRATION_4_5 = Migration(4, 5) { connection ->
+    listOf(
+        "CREATE TABLE IF NOT EXISTS installment_plans " +
+            "(id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, title TEXT NOT NULL, " +
+            "amountMinorUnits INTEGER NOT NULL, currencyCode TEXT NOT NULL, firstDueEpochDay INTEGER NOT NULL, " +
+            "count INTEGER NOT NULL, reminderDays INTEGER NOT NULL, cardName TEXT NOT NULL, category TEXT NOT NULL)",
+        "CREATE TABLE IF NOT EXISTS installment_payments " +
+            "(planId INTEGER NOT NULL, number INTEGER NOT NULL, billId TEXT NOT NULL, " +
+            "PRIMARY KEY(planId, number), " +
+            "FOREIGN KEY(planId) REFERENCES installment_plans(id) ON UPDATE NO ACTION ON DELETE CASCADE)",
+        "CREATE TABLE IF NOT EXISTS installment_rejections " +
+            "(planId INTEGER NOT NULL, billId TEXT NOT NULL, " +
+            "PRIMARY KEY(planId, billId), " +
+            "FOREIGN KEY(planId) REFERENCES installment_plans(id) ON UPDATE NO ACTION ON DELETE CASCADE)",
+    ).forEach(connection::execSQL)
+}

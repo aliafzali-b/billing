@@ -19,6 +19,8 @@ import app.billing.feature.bills.BillsRoute
 import app.billing.feature.cards.CardEditorRoute
 import app.billing.feature.cards.CardsRoute
 import app.billing.feature.guide.GuideRoute
+import app.billing.feature.installments.InstallmentsRoute
+import app.billing.feature.installments.PlanEditorRoute
 import kotlinx.serialization.Serializable
 import java.util.Locale
 
@@ -54,6 +56,12 @@ private data object CardsKey : NavKey
 private data class CardEditorKey(val cardId: Long) : NavKey
 
 @Serializable
+private data object InstallmentsKey : NavKey
+
+@Serializable
+private data class PlanEditorKey(val planId: Long) : NavKey
+
+@Serializable
 private data object GuideKey : NavKey
 
 @Composable
@@ -74,11 +82,16 @@ private fun BillingNavigation() {
                 is BillsKey -> NavEntry(key) {
                     BillsRoute(
                         onManageCards = { backStack.add(CardsKey) },
+                        onOpenInstallments = { backStack.add(InstallmentsKey) },
                         onOpenGuide = { backStack.add(GuideKey) },
                         onEditBill = { billId -> backStack.add(BillEditorKey(billId)) },
                     )
                 }
                 is BillEditorKey -> NavEntry(key) { BillEditorRoute(key.billId, onDone = goBack) }
+                is InstallmentsKey -> NavEntry(key) {
+                    InstallmentsRoute(onBack = goBack, onEditPlan = { planId -> backStack.add(PlanEditorKey(planId)) })
+                }
+                is PlanEditorKey -> NavEntry(key) { PlanEditorRoute(key.planId, onDone = goBack) }
                 is GuideKey -> NavEntry(key) { GuideRoute(onBack = goBack) }
                 is CardsKey -> NavEntry(key) {
                     CardsRoute(onBack = goBack, onEditCard = { cardId -> backStack.add(CardEditorKey(cardId)) })

@@ -10,6 +10,8 @@
     <string name="currency_toman">تومان</string>
     <string name="back">بازگشت</string>
     <string name="save">ذخیره</string>
+    <string name="cancel">انصراف</string>
+    <string name="delete_title">«%s» حذف شود؟</string>
     <string name="category_choose">انتخاب از دسته‌ها</string>
     <string-array name="common_categories">
         <item>خوراک</item>

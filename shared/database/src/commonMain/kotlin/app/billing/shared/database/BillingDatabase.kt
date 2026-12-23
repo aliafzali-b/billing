@@ -7,13 +7,22 @@ import androidx.room3.RoomDatabaseConstructor
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 
 @Database(
-    entities = [BillEntity::class, SheetEntity::class, CardEntity::class, TemplateEntity::class],
-    version = 4,
+    entities = [
+        BillEntity::class,
+        SheetEntity::class,
+        CardEntity::class,
+        TemplateEntity::class,
+        InstallmentPlanEntity::class,
+        InstallmentPaymentEntity::class,
+        InstallmentRejectionEntity::class,
+    ],
+    version = 5,
 )
 @ConstructedBy(BillingDatabaseConstructor::class)
 abstract class BillingDatabase : RoomDatabase() {
     abstract fun billDao(): BillDao
     abstract fun cardDao(): CardDao
+    abstract fun installmentDao(): InstallmentDao
     abstract fun sheetDao(): SheetDao
 }
 
@@ -25,5 +34,5 @@ expect object BillingDatabaseConstructor : RoomDatabaseConstructor<BillingDataba
 
 internal fun RoomDatabase.Builder<BillingDatabase>.buildWithBundledDriver(): BillingDatabase =
     setDriver(BundledSQLiteDriver())
-        .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+        .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
         .build()

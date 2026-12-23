@@ -42,6 +42,7 @@ See `README.md` for the module table, Google setup and release setup.
 - The app is Persian only and always right-to-left. User-visible text goes in `values/strings.xml`. Show dates and numbers with the helpers in `core:designsystem` (solar Hijri calendar, Persian digits).
 - Build screens from `AppScreen`, `FormScreen`, `Section` and `EmptyState` in `core:designsystem`.
 - Rial and toman are the only currencies.
+- Use `SolarDate` for due dates. A bill never marks an installment as paid until the user confirms it.
 - Never tie the app to a Google account. No email address in code; the user chooses the account on their phone.
 - Send sheet values with `RAW`, and keep the ID column first. It prevents duplicates.
 - Find a sheet row by its ID, and the category, tags and note columns by name. Never overwrite columns the user added.

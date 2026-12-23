@@ -56,9 +56,15 @@ import app.billing.shared.domain.TransactionType
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-fun BillsRoute(onManageCards: () -> Unit, onOpenGuide: () -> Unit, onEditBill: (String) -> Unit) {
+fun BillsRoute(
+    onManageCards: () -> Unit,
+    onOpenInstallments: () -> Unit,
+    onOpenGuide: () -> Unit,
+    onEditBill: (String) -> Unit,
+) {
     val viewModel = koinViewModel<BillsViewModel>()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val paymentSuggestions by viewModel.paymentSuggestions.collectAsStateWithLifecycle()
     val smsPermission = rememberLauncherForActivityResult(RequestPermission(), viewModel::onSmsPermissionResult)
     val requestSheetAccess = rememberSheetAccessLauncher(viewModel::onSheetAccessResult)
 
@@ -73,7 +79,9 @@ fun BillsRoute(onManageCards: () -> Unit, onOpenGuide: () -> Unit, onEditBill: (
 
     BillsScreen(
         state = state,
+        paymentSuggestions = paymentSuggestions,
         onManageCards = onManageCards,
+        onOpenInstallments = onOpenInstallments,
         onOpenGuide = onOpenGuide,
         onEditBill = onEditBill,
         onAutoSendChange = { enabled ->
@@ -92,7 +100,9 @@ fun BillsRoute(onManageCards: () -> Unit, onOpenGuide: () -> Unit, onEditBill: (
 @Composable
 private fun BillsScreen(
     state: BillsUiState,
+    paymentSuggestions: Int,
     onManageCards: () -> Unit,
+    onOpenInstallments: () -> Unit,
     onOpenGuide: () -> Unit,
     onEditBill: (String) -> Unit,
     onAutoSendChange: (Boolean) -> Unit,
@@ -104,6 +114,9 @@ private fun BillsScreen(
     AppScreen(
         title = stringResource(R.string.bills_title),
         actions = {
+            IconButton(onClick = onOpenInstallments) {
+                AppIcon(AppIcon.CALENDAR, stringResource(R.string.bills_installments))
+            }
             IconButton(onClick = onManageCards) {
                 AppIcon(AppIcon.CARD, stringResource(R.string.bills_manage_cards))
             }
@@ -131,6 +144,7 @@ private fun BillsScreen(
 
             item { Controls(state, onAutoSendChange, onScan, onSend) }
             if (state.status != Status.Idle) item { StatusMessage(state.status) }
+            if (paymentSuggestions > 0) item { SuggestionsMessage(paymentSuggestions, onOpenInstallments) }
 
             if (state.bills.isEmpty()) {
                 item {
@@ -258,6 +272,23 @@ private fun StatusMessage(status: Status) {
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun SuggestionsMessage(count: Int, onClick: () -> Unit) {
+    Card(
+        onClick = onClick,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+            contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+        ),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Text(
+            text = pluralStringResource(R.plurals.bills_payment_suggestions, count, count),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+        )
     }
 }
 

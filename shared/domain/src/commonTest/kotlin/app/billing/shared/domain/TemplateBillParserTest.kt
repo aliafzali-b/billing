@@ -56,6 +56,8 @@ class TemplateBillParserTest {
     fun senderIgnoresCountryPrefixAndCase() {
         assertNotNull(parse("واریز 5,000", sender = "+9820001"))
         assertNotNull(parse("واریز 5,000", card.copy(sender = "My Bank"), sender = "MYBANK"))
+        assertNotNull(parse("واریز 5,000", card.copy(sender = "Bank Mellat"), sender = "BANK-MELLAT"))
+        assertNull(parse("واریز 5,000", card.copy(sender = "Bank Mellat"), sender = "BankMelli"))
         assertNotNull(parse("واریز 5,000", card.copy(sender = "30003، 20001")))
         assertNull(parse("واریز 5,000", sender = "20002"))
         assertNull(parse("واریز 5,000", card.copy(sender = ""), sender = ""))

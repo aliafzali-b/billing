@@ -13,6 +13,7 @@ enum class AppIcon(@param:DrawableRes internal val resource: Int) {
     ADD(R.drawable.ic_add),
     INCOMING(R.drawable.ic_incoming),
     OUTGOING(R.drawable.ic_outgoing),
+    CALENDAR(R.drawable.ic_calendar),
     CARD(R.drawable.ic_card),
     HELP(R.drawable.ic_help),
     EXPAND(R.drawable.ic_expand),

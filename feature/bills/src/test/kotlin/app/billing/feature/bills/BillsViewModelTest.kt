@@ -9,6 +9,9 @@ import app.billing.shared.domain.BillSheet
 import app.billing.shared.domain.Card
 import app.billing.shared.domain.CardRepository
 import app.billing.shared.domain.ImportBillsFromSms
+import app.billing.shared.domain.InstallmentPlan
+import app.billing.shared.domain.InstallmentRepository
+import app.billing.shared.domain.ObservePaymentSuggestions
 import app.billing.shared.domain.SendResult
 import app.billing.shared.domain.SmsMessage
 import app.billing.shared.domain.SmsSource
@@ -46,6 +49,14 @@ class BillsViewModelTest {
         override suspend fun delete(cardId: Long) = Unit
     }
 
+    private object Plans : InstallmentRepository {
+        override fun observePlans() = flowOf(emptyList<InstallmentPlan>())
+        override suspend fun save(plan: InstallmentPlan) = Unit
+        override suspend fun delete(planId: Long) = Unit
+        override suspend fun markPaid(planId: Long, number: Int, billId: String) = Unit
+        override suspend fun rejectPayment(planId: Long, billId: String) = Unit
+    }
+
     private val autoSend = object : AutoSend {
         override val isEnabled = MutableStateFlow(false)
         override fun setEnabled(enabled: Boolean) {
@@ -65,7 +76,14 @@ class BillsViewModelTest {
         val sheet = object : BillSheet {
             override suspend fun sendChanges() = send()
         }
-        return BillsViewModel(Bills, Cards, ImportBillsFromSms(source, Cards, Bills), sheet, autoSend)
+        return BillsViewModel(
+            Bills,
+            Cards,
+            ImportBillsFromSms(source, Cards, Bills),
+            sheet,
+            autoSend,
+            ObservePaymentSuggestions(Plans, Bills),
+        )
     }
 
     private suspend fun BillsViewModel.finalStatus() =

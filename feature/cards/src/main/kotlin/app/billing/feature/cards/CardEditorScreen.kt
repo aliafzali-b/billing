@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -17,9 +15,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -28,6 +23,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.billing.core.designsystem.AppIcon
 import app.billing.core.designsystem.CategoryField
+import app.billing.core.designsystem.Choices
+import app.billing.core.designsystem.DeleteButton
 import app.billing.core.designsystem.FormScreen
 import app.billing.core.designsystem.Section
 import app.billing.core.designsystem.label
@@ -88,7 +85,14 @@ fun CardEditorRoute(cardId: Long, onDone: () -> Unit) {
         }
 
         SampleTester(viewModel)
-        if (!isNew) DeleteButton(card.name, onDelete = { viewModel.delete(onDone) })
+        if (!isNew) {
+            DeleteButton(
+                label = stringResource(R.string.cards_delete),
+                itemName = card.name,
+                consequence = stringResource(R.string.cards_delete_text),
+                onDelete = { viewModel.delete(onDone) },
+            )
+        }
     }
 }
 
@@ -158,34 +162,6 @@ private fun SampleTester(viewModel: CardEditorViewModel) {
     }
 }
 
-@Composable
-private fun DeleteButton(cardName: String, onDelete: () -> Unit) {
-    var isAsking by remember { mutableStateOf(false) }
-    TextButton(onClick = { isAsking = true }, modifier = Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.cards_delete), color = MaterialTheme.colorScheme.error)
-    }
-    if (isAsking) {
-        AlertDialog(
-            onDismissRequest = { isAsking = false },
-            title = { Text(stringResource(R.string.cards_delete_title, cardName)) },
-            text = { Text(stringResource(R.string.cards_delete_text)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        isAsking = false
-                        onDelete()
-                    },
-                ) {
-                    Text(stringResource(R.string.cards_delete), color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { isAsking = false }) { Text(stringResource(R.string.cards_cancel)) }
-            },
-        )
-    }
-}
-
 /** [isCode] keeps numbers such as +98 2000 or 10.123.1 in their left-to-right order. */
 @Composable
 private fun Field(
@@ -209,18 +185,4 @@ private fun Field(
         },
         modifier = Modifier.fillMaxWidth(),
     )
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun <T> Choices(options: List<T>, selected: T, label: @Composable (T) -> String, onSelect: (T) -> Unit) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        options.forEach { option ->
-            FilterChip(
-                selected = option == selected,
-                onClick = { onSelect(option) },
-                label = { Text(label(option)) },
-            )
-        }
-    }
 }

@@ -11,10 +11,12 @@ bank card, and sends them to a Google Sheet in the user's own account. The app i
 | `core:autosend` | Background import and sending when an SMS arrives |
 | `core:designsystem` | Compose theme and shared labels |
 | `core:googleauth` | Google sign-in and access to the user's sheet |
+| `core:reminders` | Daily reminders of unpaid installments |
 | `core:sms` | Reads the Android SMS inbox |
 | `feature:bills` | Transactions, with their category, tags and note |
 | `feature:cards` | Bank cards and their SMS templates |
 | `feature:guide` | In-app user guide |
+| `feature:installments` | Installment plans, due dates and payments |
 | `shared:domain` | Business rules and SMS parsing. No Android code. |
 | `shared:data` | Repository implementations |
 | `shared:database` | Room database |
