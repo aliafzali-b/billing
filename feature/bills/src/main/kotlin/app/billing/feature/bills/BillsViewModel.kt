@@ -3,6 +3,7 @@ package app.billing.feature.bills
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.billing.core.googleauth.SheetAccess
+import app.billing.shared.domain.AutoSend
 import app.billing.shared.domain.Bill
 import app.billing.shared.domain.BillRepository
 import app.billing.shared.domain.BillSheet
@@ -17,11 +18,12 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlin.time.Duration.Companion.days
 
 internal data class BillsUiState(
     val bills: List<Bill> = emptyList(),
     val hasCards: Boolean = true,
+    val unsentBills: Int = 0,
+    val autoSend: Boolean = false,
     val status: Status = Status.Idle,
 )
 
@@ -46,12 +48,15 @@ internal class BillsViewModel(
     cardRepository: CardRepository,
     private val importBills: ImportBillsFromSms,
     private val billSheet: BillSheet,
+    private val autoSend: AutoSend,
 ) : ViewModel() {
     private val status = MutableStateFlow<Status>(Status.Idle)
 
     val uiState: StateFlow<BillsUiState> = combine(
         billRepository.observeBills(),
         cardRepository.observeCards().map { it.isNotEmpty() },
+        billRepository.observeUnsentCount(),
+        autoSend.isEnabled,
         status,
         ::BillsUiState,
     ).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), BillsUiState())
@@ -63,7 +68,7 @@ internal class BillsViewModel(
         }
         run(busy = Status.Scanning, failed = Status.ScanFailed) {
             try {
-                val since = System.currentTimeMillis() - SCAN_WINDOW.inWholeMilliseconds
+                val since = System.currentTimeMillis() - ImportBillsFromSms.SCAN_WINDOW.inWholeMilliseconds
                 Status.Scanned(importBills(since))
             } catch (e: SecurityException) {
                 Status.SmsPermissionDenied
@@ -86,6 +91,20 @@ internal class BillsViewModel(
         }
     }
 
+    /** Google access is requested first, because the background work cannot show a sign-in screen. */
+    fun onAutoSendAccessResult(access: SheetAccess) {
+        when (access) {
+            SheetAccess.DENIED -> status.value = Status.GoogleSignInNeeded
+            SheetAccess.FAILED -> status.value = Status.GoogleSignInFailed
+            SheetAccess.GRANTED -> {
+                autoSend.setEnabled(true)
+                status.value = Status.Idle
+            }
+        }
+    }
+
+    fun turnOffAutoSend() = autoSend.setEnabled(false)
+
     private fun run(busy: Status, failed: Status, action: suspend () -> Status) {
         if (status.value.isBusy) return
         status.value = busy
@@ -98,9 +117,5 @@ internal class BillsViewModel(
                 failed
             }
         }
-    }
-
-    private companion object {
-        val SCAN_WINDOW = 90.days
     }
 }

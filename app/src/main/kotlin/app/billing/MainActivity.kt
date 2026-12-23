@@ -15,6 +15,7 @@ import app.billing.core.designsystem.BillingTheme
 import app.billing.feature.bills.BillsRoute
 import app.billing.feature.cards.CardEditorRoute
 import app.billing.feature.cards.CardsRoute
+import app.billing.feature.guide.GuideRoute
 import kotlinx.serialization.Serializable
 
 class MainActivity : ComponentActivity() {
@@ -36,6 +37,9 @@ private data object CardsKey : NavKey
 @Serializable
 private data class CardEditorKey(val cardId: Long) : NavKey
 
+@Serializable
+private data object GuideKey : NavKey
+
 @Composable
 private fun BillingNavigation() {
     val backStack = rememberNavBackStack(BillsKey)
@@ -51,7 +55,13 @@ private fun BillingNavigation() {
         ),
         entryProvider = { key ->
             when (key) {
-                is BillsKey -> NavEntry(key) { BillsRoute(onManageCards = { backStack.add(CardsKey) }) }
+                is BillsKey -> NavEntry(key) {
+                    BillsRoute(
+                        onManageCards = { backStack.add(CardsKey) },
+                        onOpenGuide = { backStack.add(GuideKey) },
+                    )
+                }
+                is GuideKey -> NavEntry(key) { GuideRoute(onBack = goBack) }
                 is CardsKey -> NavEntry(key) {
                     CardsRoute(onBack = goBack, onEditCard = { cardId -> backStack.add(CardEditorKey(cardId)) })
                 }

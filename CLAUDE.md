@@ -38,6 +38,7 @@ See `README.md` for the module table, Google setup and release setup.
 - Bill IDs come from the SMS content, so repeated imports must not create duplicates. Do not change how they are calculated.
 - Never log, upload or store full SMS text. Do not put real messages in tests; anonymise them first.
 - SMS rules belong to the user's templates, not to the parser. `BankPreset` only fills in a new card. Parser changes need a test in `TemplateBillParserTest`, including a message that must not match.
+- When a user-visible feature changes, update the guide in `feature:guide` in both languages.
 - User-visible text goes in `strings.xml`, in English (`values`) and Persian (`values-fa`).
 - Send sheet values with `RAW`, and keep the ID column first. It prevents duplicates.
 - Request only the `drive.file` Google scope.

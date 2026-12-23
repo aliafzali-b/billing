@@ -2,6 +2,8 @@
 <resources>
     <string name="bills_title">تراکنش‌ها</string>
     <string name="bills_manage_cards">کارت‌ها</string>
+    <string name="bills_guide">راهنما</string>
+    <string name="bills_auto_send">ارسال خودکار</string>
     <string name="bills_scan">بررسی پیامک‌ها</string>
     <string name="bills_send">ارسال به شیت</string>
     <string name="bills_scanning">در حال بررسی…</string>
@@ -18,6 +20,10 @@
     <plurals name="bills_found">
         <item quantity="one">%d تراکنش جدید پیدا شد</item>
         <item quantity="other">%d تراکنش جدید پیدا شد</item>
+    </plurals>
+    <plurals name="bills_unsent">
+        <item quantity="one">%d تراکنش در انتظار ارسال</item>
+        <item quantity="other">%d تراکنش در انتظار ارسال</item>
     </plurals>
     <plurals name="bills_sent">
         <item quantity="one">%d تراکنش به شیت ارسال شد</item>

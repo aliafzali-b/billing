@@ -12,6 +12,9 @@ interface BillDao {
     @Query("SELECT * FROM bills ORDER BY receivedAtEpochMillis DESC")
     fun observeAll(): Flow<List<BillEntity>>
 
+    @Query("SELECT COUNT(*) FROM bills WHERE isSent = 0")
+    fun observeUnsentCount(): Flow<Int>
+
     /** Adds new bills, updates those not sent yet, and returns how many were new. */
     @Transaction
     suspend fun save(bills: List<BillEntity>): Int = bills.chunked(500).sumOf { batch ->

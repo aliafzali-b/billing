@@ -27,7 +27,9 @@ class BillDaoTest {
     fun updatesABillOnlyUntilItIsSent() = runTest {
         dao.save(listOf(bill("a", at = 1)))
         dao.save(listOf(bill("a", at = 1, amount = 600)))
+        assertEquals(1, dao.observeUnsentCount().first())
         database.sheetDao().markSent(listOf("a"))
+        assertEquals(0, dao.observeUnsentCount().first())
         dao.save(listOf(bill("a", at = 1, amount = 700)))
 
         assertEquals(600, dao.observeAll().first().single().amountMinorUnits)

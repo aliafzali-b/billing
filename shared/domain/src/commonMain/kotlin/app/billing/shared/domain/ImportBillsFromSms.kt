@@ -1,6 +1,7 @@
 package app.billing.shared.domain
 
 import kotlinx.coroutines.flow.first
+import kotlin.time.Duration.Companion.days
 
 class ImportBillsFromSms(
     private val smsSource: SmsSource,
@@ -12,5 +13,9 @@ class ImportBillsFromSms(
         val parser = TemplateBillParser(cardRepository.observeCards().first())
         val bills = smsSource.readSince(sinceEpochMillis).mapNotNull(parser::parse)
         return billRepository.save(bills)
+    }
+
+    companion object {
+        val SCAN_WINDOW = 90.days
     }
 }

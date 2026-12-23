@@ -2,6 +2,8 @@
 <resources>
     <string name="bills_title">Transactions</string>
     <string name="bills_manage_cards">Cards</string>
+    <string name="bills_guide">Guide</string>
+    <string name="bills_auto_send">Send automatically</string>
     <string name="bills_scan">Scan SMS</string>
     <string name="bills_send">Send to sheet</string>
     <string name="bills_scanning">Scanning…</string>
@@ -18,6 +20,10 @@
     <plurals name="bills_found">
         <item quantity="one">%d new transaction found</item>
         <item quantity="other">%d new transactions found</item>
+    </plurals>
+    <plurals name="bills_unsent">
+        <item quantity="one">%d transaction waiting to be sent</item>
+        <item quantity="other">%d transactions waiting to be sent</item>
     </plurals>
     <plurals name="bills_sent">
         <item quantity="one">%d transaction sent to your sheet</item>

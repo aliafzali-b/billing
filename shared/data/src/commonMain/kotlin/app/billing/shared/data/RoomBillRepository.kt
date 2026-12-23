@@ -16,6 +16,8 @@ class RoomBillRepository(database: BillingDatabase) : BillRepository {
     override fun observeBills(): Flow<List<Bill>> =
         dao.observeAll().map { bills -> bills.map(BillEntity::toDomain) }
 
+    override fun observeUnsentCount(): Flow<Int> = dao.observeUnsentCount()
+
     override suspend fun save(bills: List<Bill>): Int = dao.save(bills.map(Bill::toEntity))
 }
 

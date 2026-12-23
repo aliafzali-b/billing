@@ -2,6 +2,7 @@ package app.billing.feature.bills
 
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
 import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,21 +12,25 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.billing.core.designsystem.label
@@ -36,15 +41,32 @@ import java.text.DateFormat
 import java.util.Date
 
 @Composable
-fun BillsRoute(onManageCards: () -> Unit) {
+fun BillsRoute(onManageCards: () -> Unit, onOpenGuide: () -> Unit) {
     val viewModel = koinViewModel<BillsViewModel>()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val smsPermission = rememberLauncherForActivityResult(RequestPermission(), viewModel::onSmsPermissionResult)
     val requestSheetAccess = rememberSheetAccessLauncher(viewModel::onSheetAccessResult)
 
+    val requestAutoSendAccess = rememberSheetAccessLauncher(viewModel::onAutoSendAccessResult)
+    val autoSendPermissions = rememberLauncherForActivityResult(RequestMultiplePermissions()) { granted ->
+        when {
+            granted.isEmpty() -> Unit // The request was interrupted.
+            granted.values.all { it } -> requestAutoSendAccess()
+            else -> viewModel.onSmsPermissionResult(granted = false)
+        }
+    }
+
     BillsScreen(
         state = state,
         onManageCards = onManageCards,
+        onOpenGuide = onOpenGuide,
+        onAutoSendChange = { enabled ->
+            if (enabled) {
+                autoSendPermissions.launch(arrayOf(Manifest.permission.READ_SMS, Manifest.permission.RECEIVE_SMS))
+            } else {
+                viewModel.turnOffAutoSend()
+            }
+        },
         // When the permission is already granted, the launcher reports that without showing a dialog.
         onScan = { smsPermission.launch(Manifest.permission.READ_SMS) },
         onSend = requestSheetAccess,
@@ -56,6 +78,8 @@ fun BillsRoute(onManageCards: () -> Unit) {
 private fun BillsScreen(
     state: BillsUiState,
     onManageCards: () -> Unit,
+    onOpenGuide: () -> Unit,
+    onAutoSendChange: (Boolean) -> Unit,
     onScan: () -> Unit,
     onSend: () -> Unit,
 ) {
@@ -64,6 +88,7 @@ private fun BillsScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.bills_title)) },
                 actions = {
+                    TextButton(onClick = onOpenGuide) { Text(stringResource(R.string.bills_guide)) }
                     TextButton(onClick = onManageCards) { Text(stringResource(R.string.bills_manage_cards)) }
                 },
             )
@@ -90,6 +115,7 @@ private fun BillsScreen(
                 }
             }
 
+            AutoSendSwitch(state, onAutoSendChange)
             StatusMessage(state.status)
 
             if (state.bills.isEmpty()) {
@@ -104,6 +130,33 @@ private fun BillsScreen(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun AutoSendSwitch(state: BillsUiState, onChange: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .toggleable(
+                value = state.autoSend,
+                enabled = state.autoSend || state.hasCards,
+                role = Role.Switch,
+                onValueChange = onChange,
+            )
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.bills_auto_send))
+            if (state.unsentBills > 0) {
+                Text(
+                    text = pluralStringResource(R.plurals.bills_unsent, state.unsentBills, state.unsentBills),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+        }
+        Switch(checked = state.autoSend, onCheckedChange = null, enabled = state.autoSend || state.hasCards)
     }
 }
 

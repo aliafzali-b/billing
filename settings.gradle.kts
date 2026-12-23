@@ -19,11 +19,13 @@ rootProject.name = "billing"
 
 include(
     ":app",
+    ":core:autosend",
     ":core:designsystem",
     ":core:googleauth",
     ":core:sms",
     ":feature:bills",
     ":feature:cards",
+    ":feature:guide",
     ":shared:data",
     ":shared:database",
     ":shared:di",

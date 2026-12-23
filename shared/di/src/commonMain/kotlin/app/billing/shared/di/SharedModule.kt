@@ -6,6 +6,7 @@ import app.billing.shared.data.RoomCardRepository
 import app.billing.shared.domain.BillRepository
 import app.billing.shared.domain.BillSheet
 import app.billing.shared.domain.CardRepository
+import app.billing.shared.domain.ImportAndSendBills
 import app.billing.shared.domain.ImportBillsFromSms
 import app.billing.shared.network.SheetsApi
 import org.koin.core.module.dsl.bind
@@ -20,4 +21,5 @@ val sharedModule = module {
     singleOf(::SheetsApi)
     singleOf(::GoogleBillSheet) { bind<BillSheet>() }
     factoryOf(::ImportBillsFromSms)
+    factoryOf(::ImportAndSendBills)
 }

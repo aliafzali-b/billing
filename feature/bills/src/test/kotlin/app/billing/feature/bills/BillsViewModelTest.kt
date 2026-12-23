@@ -1,6 +1,7 @@
 package app.billing.feature.bills
 
 import app.billing.core.googleauth.SheetAccess
+import app.billing.shared.domain.AutoSend
 import app.billing.shared.domain.Bill
 import app.billing.shared.domain.BillRepository
 import app.billing.shared.domain.BillSheet
@@ -13,6 +14,7 @@ import app.billing.shared.domain.SmsSource
 import app.billing.shared.domain.SmsTemplate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -29,6 +31,7 @@ class BillsViewModelTest {
 
     private object Bills : BillRepository {
         override fun observeBills() = flowOf(emptyList<Bill>())
+        override fun observeUnsentCount() = flowOf(0)
         override suspend fun save(bills: List<Bill>) = bills.size
     }
 
@@ -38,6 +41,13 @@ class BillsViewModelTest {
 
         override suspend fun save(card: Card) = Unit
         override suspend fun delete(cardId: Long) = Unit
+    }
+
+    private val autoSend = object : AutoSend {
+        override val isEnabled = MutableStateFlow(false)
+        override fun setEnabled(enabled: Boolean) {
+            isEnabled.value = enabled
+        }
     }
 
     private fun viewModel(
@@ -50,7 +60,7 @@ class BillsViewModelTest {
         val sheet = object : BillSheet {
             override suspend fun sendNew() = send()
         }
-        return BillsViewModel(Bills, Cards, ImportBillsFromSms(source, Cards, Bills), sheet)
+        return BillsViewModel(Bills, Cards, ImportBillsFromSms(source, Cards, Bills), sheet, autoSend)
     }
 
     private suspend fun BillsViewModel.finalStatus() =
@@ -89,6 +99,17 @@ class BillsViewModelTest {
         val granted = viewModel(send = { SendResult.Success(2, "url") })
         granted.onSheetAccessResult(SheetAccess.GRANTED)
         assertEquals(Status.Sent(2, "url"), granted.finalStatus())
+    }
+
+    @Test
+    fun autoSendTurnsOnOnlyWithGoogleAccess() = runTest {
+        val viewModel = viewModel()
+        viewModel.onAutoSendAccessResult(SheetAccess.DENIED)
+        assertEquals(false, autoSend.isEnabled.value)
+        viewModel.onAutoSendAccessResult(SheetAccess.GRANTED)
+        assertEquals(true, viewModel.uiState.first { it.autoSend }.autoSend)
+        viewModel.turnOffAutoSend()
+        assertEquals(false, autoSend.isEnabled.value)
     }
 
     @Test

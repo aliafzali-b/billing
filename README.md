@@ -8,11 +8,13 @@ bank card, and sends them to a Google Sheet in the user's own account.
 | Module | Purpose |
 |---|---|
 | `app` | Entry point, navigation, Koin startup |
+| `core:autosend` | Background import and sending when an SMS arrives |
 | `core:designsystem` | Compose theme and shared labels |
 | `core:googleauth` | Google sign-in and access to the user's sheet |
 | `core:sms` | Reads the Android SMS inbox |
 | `feature:bills` | Transactions screen |
 | `feature:cards` | Bank cards and their SMS templates |
+| `feature:guide` | In-app user guide |
 | `shared:domain` | Business rules and SMS parsing. No Android code. |
 | `shared:data` | Repository implementations |
 | `shared:database` | Room database |

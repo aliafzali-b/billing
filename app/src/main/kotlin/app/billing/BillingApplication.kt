@@ -1,6 +1,7 @@
 package app.billing
 
 import android.app.Application
+import app.billing.core.autosend.autoSendModule
 import app.billing.core.googleauth.googleAuthModule
 import app.billing.core.sms.smsModule
 import app.billing.feature.bills.billsModule
@@ -8,11 +9,20 @@ import app.billing.feature.cards.cardsModule
 import app.billing.shared.di.androidSharedModule
 import app.billing.shared.di.sharedModule
 import org.koin.android.ext.koin.androidContext
+import org.koin.androidx.workmanager.koin.workManagerFactory
 import org.koin.core.context.startKoin
 import org.koin.dsl.module
 
 internal val appModule = module {
-    includes(sharedModule, androidSharedModule, googleAuthModule, smsModule, billsModule, cardsModule)
+    includes(
+        sharedModule,
+        androidSharedModule,
+        autoSendModule,
+        googleAuthModule,
+        smsModule,
+        billsModule,
+        cardsModule,
+    )
 }
 
 class BillingApplication : Application() {
@@ -21,6 +31,7 @@ class BillingApplication : Application() {
         startKoin {
             androidContext(this@BillingApplication)
             modules(appModule)
+            workManagerFactory()
         }
     }
 }
