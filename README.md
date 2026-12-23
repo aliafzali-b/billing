@@ -50,14 +50,34 @@ Keep an offline backup of the keystore.
 
 ## Google setup
 
-1. Create a Google Cloud project and enable the **Google Sheets API**.
-2. Set up the OAuth consent screen as **External** and add the test users.
-3. Create an OAuth client of type **Android** for each build that is signed with a different key:
-   - Debug: package `com.example.billing.debug` and the SHA-1 of `app/debug.keystore`
-   - Release: the final application ID and the SHA-1 of the key that signs the installed app
+The developer does this once for all users. Users only sign in with Google inside the app. Google sometimes
+renames the buttons on these pages.
+
+1. **Create a project.** In the [Google Cloud console](https://console.cloud.google.com), open the project list,
+   choose **New project**, and select the project after it is created.
+2. **Enable the API.** Open the [Google Sheets API](https://console.cloud.google.com/apis/library/sheets.googleapis.com)
+   page, check that the right project is selected, and choose **Enable**.
+3. **Set up the sign-in screen.** Open [Google Auth Platform](https://console.cloud.google.com/auth/overview) and
+   choose **Get started**. Enter the app name and support email, choose **External** as the audience, and enter a
+   contact email.
+4. **Add test users.** On the **Audience** page, add the Google account of everyone who will try the app.
+5. **Register the Android app.** On the **Clients** page, create a client of type **Android** for each build that is
+   signed with a different key:
+
+   | Build | Package name | SHA-1 |
+   |---|---|---|
+   | Debug | `com.example.billing.debug` | `4F:12:E2:A9:A2:01:72:41:C4:5A:5A:4A:45:76:3D:9F:A8:00:C0:63` |
+   | Release | The final application ID | SHA-1 of the key that signs the installed app |
+
+6. **Try it.** Tap **Send to sheet** in the app and sign in. A sheet named `Bills` should appear in that account.
+   New settings can take a few minutes or longer to work.
+7. **Publish the sign-in screen.** While its status is **Testing**, each user's access ends after 7 days, and automatic
+   sending stops until they sign in again. When the test works, choose **Publish app** on the **Audience** page. This
+   does not publish the app on Google Play.
 
 No key or client ID goes into the code. The app uses only the `drive.file` scope, so it can open just the
-sheet it created. The sheet's ID column prevents duplicates, so users should not remove it.
+sheet it created. Google does not treat this scope as sensitive, so it normally needs no security review, but adding a
+logo may require brand verification. The sheet's ID column prevents duplicates, so users should not remove it.
 
 ## Database changes
 
