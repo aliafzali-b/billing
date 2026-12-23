@@ -41,6 +41,7 @@ See `README.md` for the module table, Google setup and release setup.
 - When a user-visible feature changes, update the guide in `feature:guide` in both languages.
 - User-visible text goes in `strings.xml`, in English (`values`) and Persian (`values-fa`).
 - Send sheet values with `RAW`, and keep the ID column first. It prevents duplicates.
+- Find a sheet row by its ID, and the Category, Tags and Note columns by name. Never overwrite columns the user added.
 - Request only the `drive.file` Google scope.
 - Versions live only in `gradle/libs.versions.toml`. Update AGP, Kotlin and KSP together.
 - Shared Gradle configuration lives in `build-logic`.

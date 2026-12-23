@@ -19,6 +19,7 @@
     <string name="cards_contains">پیامک شامل این متن باشد</string>
     <string name="cards_amount_after">متن قبل از مبلغ</string>
     <string name="cards_amount_after_help">اختیاری. اگر خالی باشد، اولین عدد بعد از متن بالا مبلغ حساب می‌شود.</string>
+    <string name="cards_category">دستهٔ پیش‌فرض (اختیاری)</string>
     <string name="cards_add_template">افزودن قالب</string>
     <string name="cards_remove_template">حذف قالب</string>
     <string name="cards_test_title">آزمایش قالب‌ها</string>

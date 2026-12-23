@@ -9,11 +9,13 @@
     <string name="guide_scan_title">3. Scan your SMS</string>
     <string name="guide_scan_text">Tap Scan SMS to find transactions from the last 90 days. Scanning again does not create duplicates. If a result is wrong, correct the template and scan again. Transactions that are already in the sheet do not change.</string>
     <string name="guide_send_title">4. Send to Google Sheets</string>
-    <string name="guide_send_text">Tap Send to sheet and sign in with Google. The first time, the app creates a sheet named Bills in your own account. Do not delete or change its ID column, because it prevents duplicates.</string>
+    <string name="guide_send_text">Tap Send to sheet and sign in with Google. The first time, the app creates a sheet named Bills in your own account. Do not delete or change its ID column, because it prevents duplicates. Do not rename or move the other columns either. You can add your own columns after the last one.</string>
     <string name="guide_auto_title">5. Send automatically</string>
     <string name="guide_auto_text">Turn on Send automatically once. After that, each new bank SMS is checked and sent shortly after it arrives, even when the app is closed. Without internet, sending waits for a connection.</string>
+    <string name="guide_details_title">6. Categories, tags and notes</string>
+    <string name="guide_details_text">Tap a transaction to add a category, tags and a note. Choose a category or type a new one, and it will be in the list next time. You can also give each template of a card a default category, which is used for new transactions.\n\nThe same row in your sheet is updated: shortly after you save when Send automatically is on, otherwise the next time you tap Send to sheet. Changes you make to these columns in the sheet do not come back to the app.</string>
     <string name="guide_problems_title">If something does not work</string>
     <string name="guide_problems_text">• The SMS permission cannot be allowed: open the app\'s page in the phone\'s settings, tap the three-dot menu and choose Allow restricted settings.\n• Automatic sending is late or stops: in the battery settings, remove the limits for this app. Some phones also have an Autostart setting that must be on.\n• Transactions keep waiting to be sent: tap Send to sheet once. You may need to sign in to Google again.\n• A transaction is missing: paste its SMS under Try the templates in the card.</string>
     <string name="guide_privacy_title">Your data</string>
-    <string name="guide_privacy_text">SMS messages are checked only on this phone, and their full text is not stored or sent. The date, card name, type, sender, amount and currency go only to the sheet in your own account. The app cannot see your other Google files.</string>
+    <string name="guide_privacy_text">SMS messages are checked only on this phone, and their full text is not stored or sent. The date, card name, type, sender, amount, currency, category, tags and note go only to the sheet in your own account. The app cannot see your other Google files.</string>
 </resources>

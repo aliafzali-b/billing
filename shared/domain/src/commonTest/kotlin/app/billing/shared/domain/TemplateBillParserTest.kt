@@ -27,6 +27,14 @@ class TemplateBillParserTest {
     }
 
     @Test
+    fun templateSetsTheDefaultCategory() {
+        val salary = card.copy(templates = listOf(deposit.copy(category = "حقوق"), withdrawal))
+        assertEquals("حقوق", parse("واریز 5,000", salary)?.details?.category)
+        assertEquals(BillDetails(), parse("برداشت 5,000", salary)?.details)
+        assertNull(parse("موجودی 5,000", salary))
+    }
+
+    @Test
     fun readsPersianDigitsAndArabicLetters() {
         assertEquals(1_500_000, parse("واريز: ۱٬۵۰۰٬۰۰۰")?.amount?.minorUnits)
         assertEquals(2500, parse("واریز \u200F٢٥٠٠")?.amount?.minorUnits)

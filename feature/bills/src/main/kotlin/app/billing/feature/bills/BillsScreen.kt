@@ -4,6 +4,7 @@ import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
 import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -41,7 +42,7 @@ import java.text.DateFormat
 import java.util.Date
 
 @Composable
-fun BillsRoute(onManageCards: () -> Unit, onOpenGuide: () -> Unit) {
+fun BillsRoute(onManageCards: () -> Unit, onOpenGuide: () -> Unit, onEditBill: (String) -> Unit) {
     val viewModel = koinViewModel<BillsViewModel>()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val smsPermission = rememberLauncherForActivityResult(RequestPermission(), viewModel::onSmsPermissionResult)
@@ -60,6 +61,7 @@ fun BillsRoute(onManageCards: () -> Unit, onOpenGuide: () -> Unit) {
         state = state,
         onManageCards = onManageCards,
         onOpenGuide = onOpenGuide,
+        onEditBill = onEditBill,
         onAutoSendChange = { enabled ->
             if (enabled) {
                 autoSendPermissions.launch(arrayOf(Manifest.permission.READ_SMS, Manifest.permission.RECEIVE_SMS))
@@ -79,6 +81,7 @@ private fun BillsScreen(
     state: BillsUiState,
     onManageCards: () -> Unit,
     onOpenGuide: () -> Unit,
+    onEditBill: (String) -> Unit,
     onAutoSendChange: (Boolean) -> Unit,
     onScan: () -> Unit,
     onSend: () -> Unit,
@@ -124,7 +127,7 @@ private fun BillsScreen(
             } else {
                 LazyColumn {
                     items(state.bills, key = Bill::id) { bill ->
-                        BillRow(bill)
+                        BillRow(bill, onClick = { onEditBill(bill.id) })
                         HorizontalDivider()
                     }
                 }
@@ -186,8 +189,21 @@ private fun StatusMessage(status: Status) {
 }
 
 @Composable
-private fun BillRow(bill: Bill) {
-    Column(Modifier.fillMaxWidth().padding(16.dp)) {
+private fun BillRow(bill: Bill, onClick: () -> Unit) {
+    Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(16.dp)) {
+        BillSummary(bill)
+        val details = with(bill.details) {
+            (listOf(category) + tags.map { "#$it" } + note).filter(String::isNotEmpty)
+        }
+        if (details.isNotEmpty()) {
+            Text(details.joinToString(" · "), color = MaterialTheme.colorScheme.primary)
+        }
+    }
+}
+
+@Composable
+internal fun BillSummary(bill: Bill) {
+    Column {
         Text(
             text = "${bill.type.label()}: ${bill.amount.toDecimalString()} ${bill.amount.currency.label()}",
             style = MaterialTheme.typography.titleMedium,

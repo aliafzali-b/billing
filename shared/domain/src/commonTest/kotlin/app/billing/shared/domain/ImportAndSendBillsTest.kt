@@ -25,6 +25,8 @@ class ImportAndSendBillsTest {
         }
         val bills = object : BillRepository {
             override fun observeBills(): Flow<List<Bill>> = emptyFlow()
+            override fun observeCategories(): Flow<List<String>> = emptyFlow()
+            override suspend fun updateDetails(billId: String, details: BillDetails) = Unit
             override fun observeUnsentCount() = flowOf(unsent)
             override suspend fun save(bills: List<Bill>): Int {
                 unsent += bills.size
@@ -32,7 +34,7 @@ class ImportAndSendBillsTest {
             }
         }
         val sheet = object : BillSheet {
-            override suspend fun sendNew(): SendResult {
+            override suspend fun sendChanges(): SendResult {
                 sendCalls++
                 return result
             }

@@ -28,6 +28,7 @@ class RoomCardRepository(database: BillingDatabase) : CardRepository {
                 containsText = template.containsText,
                 amountAfter = template.amountAfter,
                 type = template.type.name,
+                category = template.category.trim(),
             )
         },
     )
@@ -41,6 +42,6 @@ private fun CardWithTemplates.toDomain() = Card(
     matchText = card.matchText,
     currency = Currency.valueOf(card.currencyCode),
     templates = templates.sortedBy { it.position }.map {
-        SmsTemplate(it.sender, it.containsText, it.amountAfter, TransactionType.valueOf(it.type))
+        SmsTemplate(it.sender, it.containsText, it.amountAfter, TransactionType.valueOf(it.type), it.category)
     },
 )

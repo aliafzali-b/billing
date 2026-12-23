@@ -32,16 +32,40 @@ class SheetsApiTest {
     }
 
     @Test
-    fun readsFirstColumnAndSkipsEmptyRows() = runTest {
-        val api = SheetsApi(MockEngine { respond("""{"values":[["ID"],[],["a"]]}""") })
-        assertEquals(setOf("ID", "a"), api.readFirstColumn("t", "s"))
-        assertEquals(emptySet(), SheetsApi(MockEngine { respond("{}") }).readFirstColumn("t", "s"))
+    fun readsHeaderAndKeepsRowPositions() = runTest {
+        val engine = MockEngine {
+            respond("""{"valueRanges":[{"values":[["ID","Date"]]},{"values":[["ID"],[],["a"]]}]}""")
+        }
+        assertEquals(
+            SheetIndex(header = listOf("ID", "Date"), firstColumn = listOf("ID", "", "a")),
+            SheetsApi(engine).readIndex("t", "s"),
+        )
+        assertEquals(listOf("1:1", "A:A"), engine.requestHistory.single().url.parameters.getAll("ranges"))
+
+        val empty = MockEngine { respond("""{"valueRanges":[{},{}]}""") }
+        assertEquals(SheetIndex(emptyList(), emptyList()), SheetsApi(empty).readIndex("t", "s"))
+    }
+
+    @Test
+    fun updatesSingleCellsAsRawText() = runTest {
+        var body = ""
+        val engine = MockEngine { request ->
+            body = request.body.toByteArray().decodeToString()
+            respond("{}")
+        }
+        SheetsApi(engine).update("t", "s", listOf(CellUpdate(7, 5, "=1"), CellUpdate(26, 1, "x")))
+
+        assertEquals("/v4/spreadsheets/s/values:batchUpdate", engine.requestHistory.single().url.encodedPath)
+        assertEquals(
+            """{"valueInputOption":"RAW","data":[{"range":"H5","values":[["=1"]]},{"range":"AA1","values":[["x"]]}]}""",
+            body,
+        )
     }
 
     @Test
     fun explainsFailures() = runTest {
         suspend fun reasonFor(engine: MockEngine) =
-            assertFailsWith<SheetsException> { SheetsApi(engine).readFirstColumn("t", "s") }.reason
+            assertFailsWith<SheetsException> { SheetsApi(engine).readIndex("t", "s") }.reason
 
         assertEquals(Reason.UNAUTHORIZED, reasonFor(MockEngine { respond("", HttpStatusCode.Unauthorized) }))
         assertEquals(Reason.SHEET_UNAVAILABLE, reasonFor(MockEngine { respond("", HttpStatusCode.NotFound) }))

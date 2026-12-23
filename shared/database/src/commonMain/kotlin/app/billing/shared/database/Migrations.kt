@@ -21,3 +21,15 @@ internal val MIGRATION_1_2 = Migration(1, 2) { connection ->
             "FOREIGN KEY(cardId) REFERENCES cards(id) ON UPDATE NO ACTION ON DELETE CASCADE)",
     ).forEach(connection::execSQL)
 }
+
+/** Adds the category, tags and note of a bill, and a template's default category. */
+internal val MIGRATION_2_3 = Migration(2, 3) { connection ->
+    listOf(
+        "ALTER TABLE bills ADD COLUMN category TEXT NOT NULL DEFAULT ''",
+        "ALTER TABLE bills ADD COLUMN tags TEXT NOT NULL DEFAULT ''",
+        "ALTER TABLE bills ADD COLUMN note TEXT NOT NULL DEFAULT ''",
+        "ALTER TABLE bills ADD COLUMN isEdited INTEGER NOT NULL DEFAULT 0",
+        "ALTER TABLE bills ADD COLUMN needsUpdate INTEGER NOT NULL DEFAULT 0",
+        "ALTER TABLE templates ADD COLUMN category TEXT NOT NULL DEFAULT ''",
+    ).forEach(connection::execSQL)
+}

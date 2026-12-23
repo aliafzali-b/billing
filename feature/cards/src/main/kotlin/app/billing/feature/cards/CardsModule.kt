@@ -6,5 +6,5 @@ import org.koin.dsl.module
 
 val cardsModule = module {
     viewModelOf(::CardsViewModel)
-    viewModel { (cardId: Long) -> CardEditorViewModel(cardId, get()) }
+    viewModel { (cardId: Long) -> CardEditorViewModel(cardId, get(), get()) }
 }

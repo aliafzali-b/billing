@@ -8,19 +8,26 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.billing.shared.domain.BankPreset
 import app.billing.shared.domain.Bill
+import app.billing.shared.domain.BillRepository
 import app.billing.shared.domain.Card
 import app.billing.shared.domain.CardRepository
 import app.billing.shared.domain.Currency
 import app.billing.shared.domain.SmsMessage
 import app.billing.shared.domain.SmsTemplate
 import app.billing.shared.domain.TemplateBillParser
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 internal class CardEditorViewModel(
     private val cardId: Long,
     private val repository: CardRepository,
+    billRepository: BillRepository,
 ) : ViewModel() {
+    val usedCategories = billRepository.observeCategories()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
     /** Null while an existing card is loading. */
     var card by mutableStateOf(if (cardId == Card.NEW_ID) Card() else null)
         private set

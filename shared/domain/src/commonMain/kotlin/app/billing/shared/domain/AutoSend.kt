@@ -7,4 +7,7 @@ interface AutoSend {
     val isEnabled: Flow<Boolean>
 
     fun setEnabled(enabled: Boolean)
+
+    /** Sends an edited transaction shortly. Does nothing while automatic sending is off. */
+    suspend fun sendSoon()
 }

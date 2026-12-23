@@ -3,6 +3,7 @@ package app.billing.feature.bills
 import app.billing.core.googleauth.SheetAccess
 import app.billing.shared.domain.AutoSend
 import app.billing.shared.domain.Bill
+import app.billing.shared.domain.BillDetails
 import app.billing.shared.domain.BillRepository
 import app.billing.shared.domain.BillSheet
 import app.billing.shared.domain.Card
@@ -31,6 +32,8 @@ class BillsViewModelTest {
 
     private object Bills : BillRepository {
         override fun observeBills() = flowOf(emptyList<Bill>())
+        override fun observeCategories() = flowOf(emptyList<String>())
+        override suspend fun updateDetails(billId: String, details: BillDetails) = Unit
         override fun observeUnsentCount() = flowOf(0)
         override suspend fun save(bills: List<Bill>) = bills.size
     }
@@ -48,6 +51,8 @@ class BillsViewModelTest {
         override fun setEnabled(enabled: Boolean) {
             isEnabled.value = enabled
         }
+
+        override suspend fun sendSoon() = Unit
     }
 
     private fun viewModel(
@@ -58,7 +63,7 @@ class BillsViewModelTest {
             override suspend fun readSince(epochMillis: Long) = readSms()
         }
         val sheet = object : BillSheet {
-            override suspend fun sendNew() = send()
+            override suspend fun sendChanges() = send()
         }
         return BillsViewModel(Bills, Cards, ImportBillsFromSms(source, Cards, Bills), sheet, autoSend)
     }

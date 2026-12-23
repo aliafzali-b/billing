@@ -12,25 +12,54 @@ interface BillDao {
     @Query("SELECT * FROM bills ORDER BY receivedAtEpochMillis DESC")
     fun observeAll(): Flow<List<BillEntity>>
 
-    @Query("SELECT COUNT(*) FROM bills WHERE isSent = 0")
+    @Query(
+        "SELECT category FROM bills WHERE category != '' " +
+            "UNION SELECT category FROM templates WHERE category != '' ORDER BY category",
+    )
+    fun observeCategories(): Flow<List<String>>
+
+    @Query("SELECT COUNT(*) FROM bills WHERE isSent = 0 OR needsUpdate = 1")
     fun observeUnsentCount(): Flow<Int>
 
     /** Adds new bills, updates those not sent yet, and returns how many were new. */
     @Transaction
-    suspend fun save(bills: List<BillEntity>): Int = bills.chunked(500).sumOf { batch ->
-        val ids = batch.map(BillEntity::id)
-        val stored = storedIds(ids).size
-        deleteUnsent(ids)
-        insertMissing(batch)
-        ids.distinct().size - stored
+    suspend fun save(bills: List<BillEntity>): Int = bills.count { bill ->
+        val isNew = insertIfMissing(bill) != -1L
+        if (!isNew) {
+            updateUnsent(
+                bill.id,
+                bill.cardName,
+                bill.type,
+                bill.amountMinorUnits,
+                bill.currencyCode,
+                bill.category,
+            )
+        }
+        isNew
     }
 
-    @Query("SELECT id FROM bills WHERE id IN (:ids)")
-    suspend fun storedIds(ids: List<String>): List<String>
-
-    @Query("DELETE FROM bills WHERE isSent = 0 AND id IN (:ids)")
-    suspend fun deleteUnsent(ids: List<String>)
-
+    /** Returns -1 when the bill is already stored. */
     @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun insertMissing(bills: List<BillEntity>)
+    suspend fun insertIfMissing(bill: BillEntity): Long
+
+    // The sender and date are part of the ID, so they cannot change.
+    @Query(
+        "UPDATE bills SET cardName = :cardName, type = :type, amountMinorUnits = :amountMinorUnits, " +
+            "currencyCode = :currencyCode, category = CASE WHEN isEdited = 1 THEN category ELSE :category END " +
+            "WHERE id = :id AND isSent = 0",
+    )
+    suspend fun updateUnsent(
+        id: String,
+        cardName: String,
+        type: String,
+        amountMinorUnits: Long,
+        currencyCode: String,
+        category: String,
+    )
+
+    @Query(
+        "UPDATE bills SET category = :category, tags = :tags, note = :note, isEdited = 1, needsUpdate = 1 " +
+            "WHERE id = :id",
+    )
+    suspend fun updateDetails(id: String, category: String, tags: String, note: String)
 }

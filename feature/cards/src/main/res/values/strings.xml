@@ -19,6 +19,7 @@
     <string name="cards_contains">SMS contains</string>
     <string name="cards_amount_after">Text before the amount</string>
     <string name="cards_amount_after_help">Optional. When empty, the first number after the text above is the amount.</string>
+    <string name="cards_category">Default category (optional)</string>
     <string name="cards_add_template">Add template</string>
     <string name="cards_remove_template">Remove template</string>
     <string name="cards_test_title">Try the templates</string>

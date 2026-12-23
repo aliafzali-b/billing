@@ -21,7 +21,7 @@ class ImportAndSendBills(
         }
         if (billRepository.observeUnsentCount().first() == 0) return Outcome.DONE
 
-        return when (billSheet.sendNew()) {
+        return when (billSheet.sendChanges()) {
             is SendResult.Success -> Outcome.DONE
             SendResult.SignInRequired -> Outcome.USER_ACTION_NEEDED
             SendResult.Offline, SendResult.Failed -> Outcome.RETRY

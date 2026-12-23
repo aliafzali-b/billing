@@ -35,6 +35,8 @@ data class SmsTemplate(
     /** The amount is the first number after this text. When blank, [containsText] is used instead. */
     val amountAfter: String = "",
     val type: TransactionType = TransactionType.WITHDRAWAL,
+    /** Default category for new transactions. Blank when there is none. */
+    val category: String = "",
 ) {
     val isComplete: Boolean
         get() = sender.isNotBlank() && containsText.isNotBlank()

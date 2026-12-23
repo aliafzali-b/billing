@@ -17,6 +17,7 @@ class TemplateBillParser(private val cards: List<Card>) {
                     sender = message.sender,
                     amount = amount,
                     receivedAtEpochMillis = message.receivedAtEpochMillis,
+                    details = BillDetails(category = template.category),
                 )
             }
         }

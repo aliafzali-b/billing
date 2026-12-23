@@ -17,6 +17,13 @@
     <string name="bills_offline">Google could not be reached. Check your connection and send again.</string>
     <string name="bills_send_failed">The transactions could not be sent. They are still saved on this phone.</string>
     <string name="bills_open_sheet">Open sheet</string>
+    <string name="bills_edit_title">Transaction</string>
+    <string name="bills_cancel">Cancel</string>
+    <string name="bills_save">Save</string>
+    <string name="bills_category">Category</string>
+    <string name="bills_tags">Tags</string>
+    <string name="bills_tags_help">Put a comma between tags.</string>
+    <string name="bills_note">Note</string>
     <plurals name="bills_found">
         <item quantity="one">%d new transaction found</item>
         <item quantity="other">%d new transactions found</item>

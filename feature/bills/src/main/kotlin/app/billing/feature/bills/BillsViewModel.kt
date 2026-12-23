@@ -81,7 +81,7 @@ internal class BillsViewModel(
             SheetAccess.DENIED -> status.value = Status.GoogleSignInNeeded
             SheetAccess.FAILED -> status.value = Status.GoogleSignInFailed
             SheetAccess.GRANTED -> run(busy = Status.Sending, failed = Status.SendFailed) {
-                when (val result = billSheet.sendNew()) {
+                when (val result = billSheet.sendChanges()) {
                     is SendResult.Success -> Status.Sent(result.sentBills, result.sheetUrl)
                     SendResult.SignInRequired -> Status.GoogleSignInNeeded
                     SendResult.Offline -> Status.Offline

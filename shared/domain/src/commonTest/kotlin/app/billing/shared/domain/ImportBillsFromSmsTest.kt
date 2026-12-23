@@ -30,6 +30,8 @@ class ImportBillsFromSmsTest {
 
     private val bills = object : BillRepository {
         override fun observeBills(): Flow<List<Bill>> = emptyFlow()
+        override fun observeCategories() = emptyFlow<List<String>>()
+        override suspend fun updateDetails(billId: String, details: BillDetails) = Unit
         override fun observeUnsentCount() = emptyFlow<Int>()
         override suspend fun save(bills: List<Bill>): Int {
             saved += bills

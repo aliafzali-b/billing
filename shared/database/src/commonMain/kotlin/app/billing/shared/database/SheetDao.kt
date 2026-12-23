@@ -16,6 +16,16 @@ interface SheetDao {
     @Query("UPDATE bills SET isSent = 1 WHERE id IN (:billIds)")
     suspend fun markSent(billIds: List<String>)
 
+    @Query("SELECT * FROM bills WHERE isSent = 1 AND needsUpdate = 1")
+    suspend fun changedBills(): List<BillEntity>
+
+    /** Leaves the bill waiting when the user edited it again while these details were being sent. */
+    @Query(
+        "UPDATE bills SET needsUpdate = 0 " +
+            "WHERE id = :id AND category = :category AND tags = :tags AND note = :note",
+    )
+    suspend fun markUpdated(id: String, category: String, tags: String, note: String)
+
     /** A new sheet starts empty, so every bill has to be sent again. */
     @Transaction
     suspend fun replaceSheet(sheet: SheetEntity) {

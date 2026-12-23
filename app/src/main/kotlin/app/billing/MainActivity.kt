@@ -12,6 +12,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import app.billing.core.designsystem.BillingTheme
+import app.billing.feature.bills.BillEditorRoute
 import app.billing.feature.bills.BillsRoute
 import app.billing.feature.cards.CardEditorRoute
 import app.billing.feature.cards.CardsRoute
@@ -30,6 +31,9 @@ class MainActivity : ComponentActivity() {
 
 @Serializable
 private data object BillsKey : NavKey
+
+@Serializable
+private data class BillEditorKey(val billId: String) : NavKey
 
 @Serializable
 private data object CardsKey : NavKey
@@ -59,8 +63,10 @@ private fun BillingNavigation() {
                     BillsRoute(
                         onManageCards = { backStack.add(CardsKey) },
                         onOpenGuide = { backStack.add(GuideKey) },
+                        onEditBill = { billId -> backStack.add(BillEditorKey(billId)) },
                     )
                 }
+                is BillEditorKey -> NavEntry(key) { BillEditorRoute(key.billId, onDone = goBack) }
                 is GuideKey -> NavEntry(key) { GuideRoute(onBack = goBack) }
                 is CardsKey -> NavEntry(key) {
                     CardsRoute(onBack = goBack, onEditCard = { cardId -> backStack.add(CardEditorKey(cardId)) })

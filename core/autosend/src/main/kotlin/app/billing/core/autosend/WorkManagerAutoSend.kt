@@ -12,11 +12,13 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import app.billing.shared.domain.AutoSend
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import java.util.concurrent.TimeUnit
 
 private const val PERIODIC_WORK = "auto-send-periodic"
 private const val NEW_SMS_WORK = "auto-send-new-sms"
+private const val EDIT_WORK = "auto-send-edit"
 
 private val needsNetwork = Constraints.Builder()
     .setRequiredNetworkType(NetworkType.CONNECTED)
@@ -41,6 +43,14 @@ internal class WorkManagerAutoSend(private val context: Context) : AutoSend {
         } else {
             workManager.cancelUniqueWork(PERIODIC_WORK)
             workManager.cancelUniqueWork(NEW_SMS_WORK)
+            workManager.cancelUniqueWork(EDIT_WORK)
+        }
+    }
+
+    override suspend fun sendSoon() {
+        // Each edit restarts the delay, so several quick edits are sent together.
+        if (isEnabled.first()) {
+            workManager.enqueueUniqueWork(EDIT_WORK, ExistingWorkPolicy.REPLACE, delayedSend())
         }
     }
 
@@ -59,11 +69,12 @@ internal class WorkManagerAutoSend(private val context: Context) : AutoSend {
 }
 
 internal fun sendAfterNewSms(context: Context) {
-    val work = OneTimeWorkRequestBuilder<AutoSendWorker>()
-        // Gives the phone's SMS app time to store the message in the inbox.
-        .setInitialDelay(15, TimeUnit.SECONDS)
-        .setConstraints(needsNetwork)
-        .build()
+    // The delay gives the phone's SMS app time to store the message in the inbox.
     WorkManager.getInstance(context)
-        .enqueueUniqueWork(NEW_SMS_WORK, ExistingWorkPolicy.APPEND_OR_REPLACE, work)
+        .enqueueUniqueWork(NEW_SMS_WORK, ExistingWorkPolicy.APPEND_OR_REPLACE, delayedSend())
 }
+
+private fun delayedSend() = OneTimeWorkRequestBuilder<AutoSendWorker>()
+    .setInitialDelay(15, TimeUnit.SECONDS)
+    .setConstraints(needsNetwork)
+    .build()

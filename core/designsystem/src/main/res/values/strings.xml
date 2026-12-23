@@ -8,4 +8,15 @@
     <string name="type_other">Other</string>
     <string name="currency_rial">Rial</string>
     <string name="currency_toman">Toman</string>
+    <string name="category_choose">Choose</string>
+    <string-array name="common_categories">
+        <item>Food</item>
+        <item>Transport</item>
+        <item>Bills</item>
+        <item>Shopping</item>
+        <item>Housing</item>
+        <item>Health</item>
+        <item>Installment</item>
+        <item>Salary</item>
+    </string-array>
 </resources>

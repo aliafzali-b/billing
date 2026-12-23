@@ -15,4 +15,12 @@ data class BillEntity(
     @ColumnInfo(defaultValue = "OTHER") val type: String = "OTHER",
     /** True once the bill is in the user's Google Sheet. */
     @ColumnInfo(defaultValue = "0") val isSent: Boolean = false,
+    @ColumnInfo(defaultValue = "") val category: String = "",
+    /** Separated by commas. */
+    @ColumnInfo(defaultValue = "") val tags: String = "",
+    @ColumnInfo(defaultValue = "") val note: String = "",
+    /** True once the user has edited the details, so a new scan must not replace them. */
+    @ColumnInfo(defaultValue = "0") val isEdited: Boolean = false,
+    /** True while the sheet does not have the latest details. */
+    @ColumnInfo(defaultValue = "0") val needsUpdate: Boolean = false,
 )

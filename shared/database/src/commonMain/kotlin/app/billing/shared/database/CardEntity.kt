@@ -1,5 +1,6 @@
 package app.billing.shared.database
 
+import androidx.room3.ColumnInfo
 import androidx.room3.Embedded
 import androidx.room3.Entity
 import androidx.room3.ForeignKey
@@ -33,6 +34,7 @@ data class TemplateEntity(
     val containsText: String,
     val amountAfter: String,
     val type: String,
+    @ColumnInfo(defaultValue = "") val category: String = "",
 )
 
 data class CardWithTemplates(

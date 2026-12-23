@@ -26,6 +26,7 @@ private enum class Section(@param:StringRes val title: Int, @param:StringRes val
     SCAN(R.string.guide_scan_title, R.string.guide_scan_text),
     SEND(R.string.guide_send_title, R.string.guide_send_text),
     AUTO(R.string.guide_auto_title, R.string.guide_auto_text),
+    DETAILS(R.string.guide_details_title, R.string.guide_details_text),
     PROBLEMS(R.string.guide_problems_title, R.string.guide_problems_text),
     PRIVACY(R.string.guide_privacy_title, R.string.guide_privacy_text),
 }

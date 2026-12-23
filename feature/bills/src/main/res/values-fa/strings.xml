@@ -17,6 +17,13 @@
     <string name="bills_offline">ارتباط با گوگل برقرار نشد. اینترنت را بررسی کنید و دوباره بفرستید.</string>
     <string name="bills_send_failed">تراکنش‌ها ارسال نشدند، ولی روی گوشی ذخیره هستند.</string>
     <string name="bills_open_sheet">باز کردن شیت</string>
+    <string name="bills_edit_title">تراکنش</string>
+    <string name="bills_cancel">انصراف</string>
+    <string name="bills_save">ذخیره</string>
+    <string name="bills_category">دسته</string>
+    <string name="bills_tags">تگ‌ها</string>
+    <string name="bills_tags_help">بین تگ‌ها ویرگول بگذارید.</string>
+    <string name="bills_note">یادداشت</string>
     <plurals name="bills_found">
         <item quantity="one">%d تراکنش جدید پیدا شد</item>
         <item quantity="other">%d تراکنش جدید پیدا شد</item>

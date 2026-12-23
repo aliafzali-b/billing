@@ -12,7 +12,7 @@ bank card, and sends them to a Google Sheet in the user's own account.
 | `core:designsystem` | Compose theme and shared labels |
 | `core:googleauth` | Google sign-in and access to the user's sheet |
 | `core:sms` | Reads the Android SMS inbox |
-| `feature:bills` | Transactions screen |
+| `feature:bills` | Transactions, with their category, tags and note |
 | `feature:cards` | Bank cards and their SMS templates |
 | `feature:guide` | In-app user guide |
 | `shared:domain` | Business rules and SMS parsing. No Android code. |
@@ -78,6 +78,7 @@ renames the buttons on these pages.
 No key or client ID goes into the code. The app uses only the `drive.file` scope, so it can open just the
 sheet it created. Google does not treat this scope as sensitive, so it normally needs no security review, but adding a
 logo may require brand verification. The sheet's ID column prevents duplicates, so users should not remove it.
+The app finds the Category, Tags and Note columns by their names, so users should not rename them.
 
 ## Database changes
 

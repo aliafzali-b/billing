@@ -8,4 +8,15 @@
     <string name="type_other">سایر</string>
     <string name="currency_rial">ریال</string>
     <string name="currency_toman">تومان</string>
+    <string name="category_choose">انتخاب</string>
+    <string-array name="common_categories">
+        <item>خوراک</item>
+        <item>حمل‌ونقل</item>
+        <item>قبض</item>
+        <item>خرید</item>
+        <item>مسکن</item>
+        <item>سلامت</item>
+        <item>قسط</item>
+        <item>حقوق</item>
+    </string-array>
 </resources>

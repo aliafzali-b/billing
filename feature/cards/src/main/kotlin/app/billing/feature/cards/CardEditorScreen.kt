@@ -23,9 +23,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.billing.core.designsystem.CategoryField
 import app.billing.core.designsystem.label
 import app.billing.shared.domain.BankPreset
 import app.billing.shared.domain.Currency
@@ -40,6 +43,7 @@ import app.billing.shared.domain.Card as BankCard
 fun CardEditorRoute(cardId: Long, onDone: () -> Unit) {
     val viewModel = koinViewModel<CardEditorViewModel> { parametersOf(cardId) }
     val card = viewModel.card ?: return
+    val usedCategories by viewModel.usedCategories.collectAsStateWithLifecycle()
 
     Scaffold(
         topBar = {
@@ -74,6 +78,7 @@ fun CardEditorRoute(cardId: Long, onDone: () -> Unit) {
             card.templates.forEachIndexed { index, template ->
                 TemplateEditor(
                     template = template,
+                    usedCategories = usedCategories,
                     senderHelp = if (index == 0) null else R.string.cards_sender_help,
                     onEdit = { change -> viewModel.editTemplate(index, change) },
                     onRemove = {
@@ -121,6 +126,7 @@ private fun PresetPicker(onPick: (BankPreset, String) -> Unit) {
 @Composable
 private fun TemplateEditor(
     template: SmsTemplate,
+    usedCategories: List<String>,
     @StringRes senderHelp: Int?,
     onEdit: (SmsTemplate.() -> SmsTemplate) -> Unit,
     onRemove: () -> Unit,
@@ -133,6 +139,9 @@ private fun TemplateEditor(
                 onEdit { copy(amountAfter = it) }
             }
             Choices(TransactionType.entries, template.type, { it.label() }) { onEdit { copy(type = it) } }
+            CategoryField(stringResource(R.string.cards_category), template.category, usedCategories) {
+                onEdit { copy(category = it) }
+            }
             TextButton(onClick = onRemove) { Text(stringResource(R.string.cards_remove_template)) }
         }
     }
