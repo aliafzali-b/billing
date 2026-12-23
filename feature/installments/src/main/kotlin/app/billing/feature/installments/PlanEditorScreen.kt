@@ -49,7 +49,7 @@ fun PlanEditorRoute(planId: Long, onDone: () -> Unit) {
     val askForNotifications = rememberLauncherForActivityResult(RequestPermission()) { viewModel.save(onDone) }
 
     FormScreen(
-        title = stringResource(if (isNew) R.string.installments_add else R.string.installments_edit_title),
+        title = stringResource(if (isNew) R.string.installments_new_title else R.string.installments_edit_title),
         onBack = onDone,
         onSave = {
             if (plan.reminderDays >= 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -62,6 +62,7 @@ fun PlanEditorRoute(planId: Long, onDone: () -> Unit) {
         saveHint = if (plan.isComplete) null else stringResource(R.string.installments_incomplete),
     ) {
         Section(stringResource(R.string.installments_info_title)) {
+            Choices(PlanType.entries, plan.type, { stringResource(it.label) }, viewModel::setType)
             OutlinedTextField(
                 value = plan.title,
                 onValueChange = { viewModel.edit { copy(title = it) } },
@@ -97,7 +98,7 @@ fun PlanEditorRoute(planId: Long, onDone: () -> Unit) {
                 },
                 onChange = viewModel::setCount,
             )
-            if (isNew) {
+            if (isNew && !plan.isIncome) {
                 Text(
                     text = stringResource(R.string.installments_started_help),
                     style = MaterialTheme.typography.bodySmall,
@@ -119,8 +120,10 @@ fun PlanEditorRoute(planId: Long, onDone: () -> Unit) {
                     viewModel.edit { copy(cardName = if (cardName == name) "" else name) }
                 }
             }
-            CategoryField(stringResource(R.string.installments_category), plan.category, usedCategories) {
-                viewModel.edit { copy(category = it) }
+            if (!plan.isSalary) {
+                CategoryField(stringResource(R.string.installments_category), plan.category, usedCategories) {
+                    viewModel.edit { copy(category = it) }
+                }
             }
         }
 
@@ -135,6 +138,13 @@ fun PlanEditorRoute(planId: Long, onDone: () -> Unit) {
         }
     }
 }
+
+private val PlanType.label: Int
+    get() = when (this) {
+        PlanType.INSTALLMENT -> R.string.installments_type_installment
+        PlanType.SALARY -> R.string.installments_type_salary
+        PlanType.OTHER_INCOME -> R.string.installments_type_income
+    }
 
 @Composable
 private fun reminderLabel(days: Int): String = when (days) {

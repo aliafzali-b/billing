@@ -4,21 +4,22 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlin.math.abs
 
-/** A transaction that looks like the payment of an installment. Only the user can confirm it. */
+/** A transaction that looks like the payment of an installment or an expected income. Only the user can confirm it. */
 data class PaymentSuggestion(val installment: Installment, val bill: Bill)
 
 private const val MAX_DAYS_FROM_DUE = 10
 
-/** Matches outgoing bills with the same amount to the unpaid installment with the nearest due date. */
+/** Matches bills with the same amount, or a marked salary of any amount, to the unpaid installment nearest in time. */
 fun suggestPayments(plans: List<InstallmentPlan>, bills: List<Bill>): List<PaymentSuggestion> {
     val usedBillIds = plans.flatMapTo(mutableSetOf()) { it.payments.values }
     val available = plans.flatMapTo(mutableListOf()) { it.unpaid }
 
-    return bills.filter { it.type != TransactionType.DEPOSIT && it.id !in usedBillIds }
+    return bills.filter { it.id !in usedBillIds }
         .sortedBy(Bill::receivedAtEpochMillis)
         .mapNotNull { bill ->
             val candidates = available.filter { (plan) ->
-                plan.amount.inRial() == bill.amount.inRial() && bill.id !in plan.rejectedBillIds
+                plan.isIncome == (bill.type == TransactionType.DEPOSIT) && bill.id !in plan.rejectedBillIds &&
+                    (plan.amount.inRial() == bill.amount.inRial() || (plan.isSalary && bill.isSalary))
             }
             if (candidates.isEmpty()) return@mapNotNull null
 

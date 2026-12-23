@@ -6,9 +6,13 @@ import app.billing.shared.domain.AutoSend
 import app.billing.shared.domain.BillRepository
 import app.billing.shared.domain.CardRepository
 import app.billing.shared.domain.Dashboard
+import app.billing.shared.domain.Forecast
 import app.billing.shared.domain.ImportBillsFromSms
-import app.billing.shared.domain.ObservePaymentSuggestions
+import app.billing.shared.domain.InstallmentRepository
+import app.billing.shared.domain.SolarDate
 import app.billing.shared.domain.dashboardOf
+import app.billing.shared.domain.forecastOf
+import app.billing.shared.domain.suggestPayments
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,6 +24,7 @@ import kotlinx.coroutines.launch
 
 internal data class DashboardUiState(
     val dashboard: Dashboard,
+    val forecast: Forecast?,
     val paymentSuggestions: Int,
     val needsSmsPermission: Boolean,
 )
@@ -27,7 +32,7 @@ internal data class DashboardUiState(
 internal class DashboardViewModel(
     billRepository: BillRepository,
     cardRepository: CardRepository,
-    observePaymentSuggestions: ObservePaymentSuggestions,
+    installmentRepository: InstallmentRepository,
     private val importBills: ImportBillsFromSms,
     private val autoSend: AutoSend,
 ) : ViewModel() {
@@ -38,11 +43,15 @@ internal class DashboardViewModel(
     val uiState: StateFlow<DashboardUiState?> = combine(
         cardRepository.observeCards(),
         billRepository.observeBills(),
-        observePaymentSuggestions(),
+        installmentRepository.observePlans(),
         needsSmsPermission,
-    ) { cards, bills, suggestions, needsPermission ->
+    ) { cards, bills, plans, needsPermission ->
+        val now = System.currentTimeMillis()
+        val dashboard = dashboardOf(cards, bills, now)
+        val suggestions = suggestPayments(plans, bills)
         DashboardUiState(
-            dashboard = dashboardOf(cards, bills, System.currentTimeMillis()),
+            dashboard = dashboard,
+            forecast = forecastOf(dashboard, plans, suggestions, SolarDate.at(now)),
             paymentSuggestions = suggestions.size,
             needsSmsPermission = needsPermission,
         )

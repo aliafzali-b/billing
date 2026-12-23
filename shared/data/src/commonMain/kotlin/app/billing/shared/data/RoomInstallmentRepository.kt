@@ -30,6 +30,7 @@ class RoomInstallmentRepository(database: BillingDatabase) : InstallmentReposito
             reminderDays = plan.reminderDays,
             cardName = plan.cardName,
             category = plan.category.trim(),
+            isIncome = plan.isIncome,
         ),
         // The number of installments may have become smaller.
         payments = plan.payments.filterKeys { it <= plan.count }
@@ -56,4 +57,5 @@ private fun InstallmentPlanWithPayments.toDomain() = InstallmentPlan(
     category = plan.category,
     payments = payments.associate { it.number to it.billId },
     rejectedBillIds = rejections.mapTo(mutableSetOf()) { it.billId },
+    isIncome = plan.isIncome,
 )

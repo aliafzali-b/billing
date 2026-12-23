@@ -48,6 +48,7 @@ internal class ReminderWorker(
     }
 
     private fun notificationFor(installment: Installment, today: SolarDate): Notification {
+        val title = if (installment.plan.isIncome) R.string.reminders_income_title else R.string.reminders_title
         val amount = installment.plan.amount.label(context.resources)
         val text = if (installment.due == today) {
             context.getString(R.string.reminders_due_today, amount)
@@ -59,7 +60,7 @@ internal class ReminderWorker(
         }
         return Notification.Builder(context, CHANNEL_ID)
             .setSmallIcon(DesignR.drawable.ic_calendar)
-            .setContentTitle(context.getString(R.string.reminders_title, installment.plan.title))
+            .setContentTitle(context.getString(title, installment.plan.title))
             .setContentText(text)
             .setContentIntent(openApp)
             .setAutoCancel(true)

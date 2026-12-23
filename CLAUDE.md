@@ -44,6 +44,7 @@ See `README.md` for the module table, Google setup and release setup.
 - Rial and toman are the only currencies.
 - A card balance is the one the bank writes in its newest SMS. Transactions only check it (`findBalanceGaps`), they never replace it. Never send it to the sheet.
 - The note is the main detail of a transaction. Show it before the category and tags, which are optional.
+- Expected income is an `InstallmentPlan` with `isIncome`. The forecast ends at the next salary and never counts that salary.
 - Use `SolarDate` for due dates. A bill never marks an installment as paid until the user confirms it.
 - Never tie the app to a Google account. No email address in code; the user chooses the account on their phone.
 - Send sheet values with `RAW`, and keep the ID column first. It prevents duplicates.

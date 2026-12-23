@@ -46,6 +46,21 @@ class InstallmentsTest {
     }
 
     @Test
+    fun matchesExpectedIncomeWithDeposits() {
+        val day = SolarDate(1405, 1, 15)
+        val income = plan.copy(isIncome = true)
+        val salary = income.copy(category = SpecialCategory.SALARY)
+        val deposit = bill("a", day, type = TransactionType.DEPOSIT)
+        val raisedSalary = bill("b", day, rials = 9000, type = TransactionType.DEPOSIT)
+            .copy(details = BillDetails(SpecialCategory.SALARY))
+
+        assertEquals(listOf("a" to 1), suggestions(income, deposit))
+        assertEquals(emptyList(), suggestions(income, bill("a", day)))
+        assertEquals(emptyList(), suggestions(income, raisedSalary))
+        assertEquals(listOf("b" to 1), suggestions(salary, raisedSalary))
+    }
+
+    @Test
     fun ignoresUsedAndRejectedBills() {
         val bill = bill("a", SolarDate(1405, 1, 15))
         assertEquals(emptyList(), suggestions(plan.copy(payments = mapOf(1 to "a")), bill))

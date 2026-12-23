@@ -9,7 +9,6 @@ import app.billing.shared.domain.CardRepository
 import app.billing.shared.domain.ImportBillsFromSms
 import app.billing.shared.domain.InstallmentPlan
 import app.billing.shared.domain.InstallmentRepository
-import app.billing.shared.domain.ObservePaymentSuggestions
 import app.billing.shared.domain.SmsMessage
 import app.billing.shared.domain.SmsSource
 import app.billing.shared.domain.SmsTemplate
@@ -71,7 +70,7 @@ class DashboardViewModelTest {
         return DashboardViewModel(
             bills,
             cards,
-            ObservePaymentSuggestions(plans, bills),
+            plans,
             ImportBillsFromSms(source, cards, bills),
             autoSend,
         )

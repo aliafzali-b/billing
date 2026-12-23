@@ -1,6 +1,6 @@
 package app.billing.shared.domain
 
-/** A loan or purchase that is paid back once a month. */
+/** Money that is expected once a month: a loan or purchase to pay back, or an income such as a salary. */
 data class InstallmentPlan(
     val firstDue: SolarDate,
     val id: Long = NEW_ID,
@@ -18,7 +18,12 @@ data class InstallmentPlan(
     val payments: Map<Int, String> = emptyMap(),
     /** Bills the user said do not belong to this plan. */
     val rejectedBillIds: Set<String> = emptySet(),
+    /** Money that comes in. "Paid" then means received. */
+    val isIncome: Boolean = false,
 ) {
+    val isSalary: Boolean
+        get() = isIncome && category == SpecialCategory.SALARY
+
     val isComplete: Boolean
         get() = title.isNotBlank() && amount.minorUnits > 0 && count in 1..MAX_COUNT
 

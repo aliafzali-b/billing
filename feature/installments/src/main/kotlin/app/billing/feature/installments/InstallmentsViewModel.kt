@@ -27,7 +27,14 @@ internal data class InstallmentsUiState(
 ) {
     /** The unpaid installments of one month that are not overdue. */
     data class Month(val firstDay: SolarDate, val installments: List<Installment>) {
-        val total: Money get() = installments.map { it.plan.amount }.total()
+        /** Null when there is nothing to pay. */
+        val toPay: Money? get() = totalOf(isIncome = false)
+
+        /** Null when no income is expected. */
+        val toReceive: Money? get() = totalOf(isIncome = true)
+
+        private fun totalOf(isIncome: Boolean): Money? =
+            installments.filter { it.plan.isIncome == isIncome }.map { it.plan.amount }.ifEmpty { null }?.total()
     }
 }
 

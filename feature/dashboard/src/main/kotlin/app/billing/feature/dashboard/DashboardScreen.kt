@@ -43,7 +43,9 @@ import app.billing.core.designsystem.label
 import app.billing.shared.domain.Bill
 import app.billing.shared.domain.CardBalance
 import app.billing.shared.domain.Dashboard
+import app.billing.shared.domain.Forecast
 import app.billing.shared.domain.Period
+import app.billing.shared.domain.total
 import org.koin.compose.viewmodel.koinViewModel
 import app.billing.shared.domain.Card as BankCard
 
@@ -89,11 +91,14 @@ fun DashboardRoute(
             }
             if (dashboard.cards.isNotEmpty()) {
                 item { Balances(dashboard, onEditCard) }
-                if (dashboard.cards.any { it.gaps != null }) item { BalanceCheck(dashboard.cards) }
+            }
+            if (dashboard.totalBalance != null) {
+                item { ForecastSection(current.forecast, onOpenInstallments) }
             }
             if (dashboard.cards.isNotEmpty() || dashboard.recentBills.isNotEmpty()) {
                 item { PeriodSection(dashboard.period) }
             }
+            if (dashboard.cards.any { it.gaps != null }) item { BalanceCheck(dashboard.cards) }
             recentBills(dashboard.recentBills, onEditBill, onOpenBills)
         }
     }
@@ -193,6 +198,72 @@ private fun CardBalanceRow(cardBalance: CardBalance, onClick: () -> Unit) {
 }
 
 @Composable
+private fun ForecastSection(forecast: Forecast?, onOpenInstallments: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Section(stringResource(R.string.dashboard_forecast_title)) {
+        if (forecast == null) {
+            Text(stringResource(R.string.dashboard_forecast_unknown))
+            TextButton(onClick = onOpenInstallments) { Text(stringResource(R.string.dashboard_forecast_add)) }
+            return@Section
+        }
+        val days = forecast.daysLeft
+        Text(
+            text = if (days == 0) {
+                stringResource(R.string.dashboard_forecast_today)
+            } else {
+                pluralStringResource(R.plurals.dashboard_forecast_until, days, formatDate(forecast.until), days)
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = colors.onSurfaceVariant,
+        )
+        Amount(AppIcon.CARD, stringResource(R.string.dashboard_forecast_balance), forecast.balance.label())
+        if (forecast.income.isNotEmpty()) {
+            Amount(
+                icon = AppIcon.INCOMING,
+                label = stringResource(R.string.dashboard_forecast_income, forecast.income.size),
+                amount = forecast.income.map { it.plan.amount }.total().label(),
+                color = colors.tertiary,
+            )
+        }
+        Amount(
+            icon = AppIcon.OUTGOING,
+            label = stringResource(R.string.dashboard_forecast_installments, forecast.installments.size),
+            amount = forecast.installments.map { it.plan.amount }.total().label(),
+            color = colors.error,
+        )
+        ForecastResult(forecast)
+        if (forecast.isDateGuessed) {
+            Text(
+                text = stringResource(R.string.dashboard_forecast_guessed),
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ForecastResult(forecast: Forecast) {
+    val remaining = forecast.remaining
+    val isShort = remaining.minorUnits < 0
+    val perDay = forecast.perDay
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            text = if (isShort) {
+                val missing = remaining.copy(minorUnits = -remaining.minorUnits)
+                stringResource(R.string.dashboard_forecast_short, missing.label())
+            } else {
+                stringResource(R.string.dashboard_forecast_left, remaining.label())
+            },
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = with(MaterialTheme.colorScheme) { if (isShort) error else primary },
+        )
+        if (perDay != null) Text(stringResource(R.string.dashboard_forecast_per_day, perDay.label()))
+    }
+}
+
+@Composable
 private fun BalanceCheck(cards: List<CardBalance>) {
     val colors = MaterialTheme.colorScheme
     Section(stringResource(R.string.dashboard_check_title)) {
@@ -275,7 +346,12 @@ private fun PeriodSection(period: Period) {
 }
 
 @Composable
-private fun Amount(icon: AppIcon, label: String, amount: String, color: Color) {
+private fun Amount(
+    icon: AppIcon,
+    label: String,
+    amount: String,
+    color: Color = MaterialTheme.colorScheme.onSurface,
+) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         AppIcon(icon, description = null, tint = color)
         Text(label, Modifier.weight(1f))

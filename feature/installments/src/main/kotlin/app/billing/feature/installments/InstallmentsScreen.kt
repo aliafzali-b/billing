@@ -108,7 +108,11 @@ private fun LazyListScope.content(
     }
     state.months.forEach { month ->
         item {
-            Heading(formatMonth(month.firstDay), stringResource(R.string.installments_total, month.total.label()))
+            val totals = listOfNotNull(
+                month.toPay?.let { stringResource(R.string.installments_to_pay, it.label()) },
+                month.toReceive?.let { stringResource(R.string.installments_to_receive, it.label()) },
+            )
+            Heading(formatMonth(month.firstDay), totals.joinToString("\n"))
         }
         installments(month.installments, viewModel, onEditPlan)
     }
@@ -178,6 +182,7 @@ private fun NotificationsOffMessage() {
 @Composable
 private fun SuggestionCard(suggestion: PaymentSuggestion, onConfirm: () -> Unit, onReject: () -> Unit) {
     val (installment, bill) = suggestion
+    val isIncome = installment.plan.isIncome
     Card(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -187,13 +192,17 @@ private fun SuggestionCard(suggestion: PaymentSuggestion, onConfirm: () -> Unit,
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                text = stringResource(R.string.installments_suggestion_title, installment.plan.title),
+                text = stringResource(
+                    if (isIncome) R.string.installments_suggestion_income else R.string.installments_suggestion_title,
+                    installment.plan.title,
+                ),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
             )
             Text(
                 stringResource(
                     R.string.installments_suggestion_text,
+                    bill.type.label(),
                     bill.amount.label(),
                     formatDay(bill.receivedAtEpochMillis),
                     formatDate(installment.due),
@@ -221,9 +230,14 @@ private fun InstallmentRow(installment: Installment, onClick: () -> Unit, onPaid
                     text = plan.amount.label(),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
+                    color = with(MaterialTheme.colorScheme) { if (plan.isIncome) tertiary else onSurface },
                 )
                 Text(
-                    text = stringResource(R.string.installments_number, plan.title, installment.number, plan.count),
+                    text = if (plan.count == 1) {
+                        plan.title
+                    } else {
+                        stringResource(R.string.installments_number, plan.title, installment.number, plan.count)
+                    },
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 Text(
@@ -233,7 +247,10 @@ private fun InstallmentRow(installment: Installment, onClick: () -> Unit, onPaid
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            TextButton(onClick = onPaid) { Text(stringResource(R.string.installments_mark_paid)) }
+            TextButton(onClick = onPaid) {
+                val text = if (plan.isIncome) R.string.installments_mark_received else R.string.installments_mark_paid
+                Text(stringResource(text))
+            }
         }
     }
 }

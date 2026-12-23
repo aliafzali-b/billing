@@ -19,9 +19,18 @@ class InstallmentsUiStateTest {
         assertEquals(listOf(2L), state.overdue.map { it.plan.id })
         assertEquals(6, state.months.size)
         assertEquals(SolarDate(1405, 9, 1), state.months[0].firstDay)
-        assertEquals(100L, state.months[0].total.minorUnits)
+        assertEquals(100L, state.months[0].toPay?.minorUnits)
+        assertEquals(null, state.months[0].toReceive)
         assertEquals(listOf(2L, 1L), state.months[1].installments.map { it.plan.id })
-        assertEquals(130L, state.months[1].total.minorUnits)
+        assertEquals(130L, state.months[1].toPay?.minorUnits)
+    }
+
+    @Test
+    fun keepsIncomeApartFromInstallments() {
+        val plans = listOf(plan(1, day = 20, amount = 100), plan(2, day = 25, amount = 900).copy(isIncome = true))
+        val month = installmentsUiState(plans, emptyList(), today = SolarDate(1405, 9, 10)).months.first()
+        assertEquals(100L, month.toPay?.minorUnits)
+        assertEquals(900L, month.toReceive?.minorUnits)
     }
 
     @Test

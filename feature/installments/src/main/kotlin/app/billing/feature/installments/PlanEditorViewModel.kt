@@ -12,11 +12,21 @@ import app.billing.shared.domain.InstallmentPlan
 import app.billing.shared.domain.InstallmentReminders
 import app.billing.shared.domain.InstallmentRepository
 import app.billing.shared.domain.SolarDate
+import app.billing.shared.domain.SpecialCategory
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+
+internal enum class PlanType { INSTALLMENT, SALARY, OTHER_INCOME }
+
+internal val InstallmentPlan.type: PlanType
+    get() = when {
+        isSalary -> PlanType.SALARY
+        isIncome -> PlanType.OTHER_INCOME
+        else -> PlanType.INSTALLMENT
+    }
 
 internal class PlanEditorViewModel(
     private val planId: Long,
@@ -68,6 +78,23 @@ internal class PlanEditorViewModel(
     fun setCount(text: String) {
         countText = persianDigits(text.take(MAX_COUNT_DIGITS))
         edit { copy(count = numberIn(countText).toInt()) }
+    }
+
+    fun setType(type: PlanType) {
+        if (type == plan?.type) return
+        edit {
+            copy(
+                isIncome = type != PlanType.INSTALLMENT,
+                category = when {
+                    type == PlanType.SALARY -> SpecialCategory.SALARY
+                    category == SpecialCategory.SALARY -> ""
+                    else -> category
+                },
+                title = if (type == PlanType.SALARY) title.ifBlank { SpecialCategory.SALARY } else title,
+            )
+        }
+        // Most other income comes once.
+        if (planId == InstallmentPlan.NEW_ID) setCount(if (type == PlanType.OTHER_INCOME) "1" else "12")
     }
 
     fun setPaid(number: Int, isPaid: Boolean) = edit {

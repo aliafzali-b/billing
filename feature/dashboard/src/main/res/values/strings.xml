@@ -13,6 +13,21 @@
     <string name="dashboard_unknown">نامشخص</string>
     <string name="dashboard_balance_missing">مانده در پیامک‌ها پیدا نشد</string>
     <string name="dashboard_balance_date">طبق پیامک %s</string>
+    <string name="dashboard_forecast_title">پیش‌بینی تا حقوق بعدی</string>
+    <string name="dashboard_forecast_unknown">تاریخ حقوق بعدی را ثبت کنید تا ببینید بعد از اقساط چقدر برای خرج کردن می‌ماند.</string>
+    <string name="dashboard_forecast_add">ثبت حقوق</string>
+    <string name="dashboard_forecast_today">موعد حقوق رسیده است</string>
+    <plurals name="dashboard_forecast_until">
+        <item quantity="one">تا %1$s · %2$d روز مانده</item>
+        <item quantity="other">تا %1$s · %2$d روز مانده</item>
+    </plurals>
+    <string name="dashboard_forecast_balance">موجودی فعلی</string>
+    <string name="dashboard_forecast_income">درآمد دیگر (%d)</string>
+    <string name="dashboard_forecast_installments">اقساط پرداخت‌نشده (%d)</string>
+    <string name="dashboard_forecast_left">%s برای خرج کردن می‌ماند</string>
+    <string name="dashboard_forecast_short">%s کم می‌آید</string>
+    <string name="dashboard_forecast_per_day">یعنی روزی %s</string>
+    <string name="dashboard_forecast_guessed">این تاریخ از روی حقوق قبلی حدس زده شده است. برای تاریخ دقیق، حقوق بعدی را در «اقساط و درآمد» ثبت کنید.</string>
     <string name="dashboard_check_title">کنترل موجودی</string>
     <string name="dashboard_check_ok">موجودی با تراکنش‌ها جور است</string>
     <string name="dashboard_check_withdrawal">%1$s برداشت ثبت نشده، بین %2$s و %3$s</string>
@@ -36,7 +51,7 @@
         <item quantity="other">بدون %d کارت که مانده‌شان نامشخص است</item>
     </plurals>
     <plurals name="dashboard_payment_suggestions">
-        <item quantity="one">%d برداشت شبیه قسط‌های شماست. برای بررسی بزنید.</item>
-        <item quantity="other">%d برداشت شبیه قسط‌های شماست. برای بررسی بزنید.</item>
+        <item quantity="one">%d تراکنش شبیه اقساط یا درآمدهای ثبت‌شدهٔ شماست. برای بررسی بزنید.</item>
+        <item quantity="other">%d تراکنش شبیه اقساط یا درآمدهای ثبت‌شدهٔ شماست. برای بررسی بزنید.</item>
     </plurals>
 </resources>

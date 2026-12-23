@@ -58,6 +58,20 @@ class PlanEditorViewModelTest {
     fun tearDown() = Dispatchers.resetMain()
 
     @Test
+    fun aSalaryNeedsOnlyAnAmount() {
+        val viewModel = PlanEditorViewModel(InstallmentPlan.NEW_ID, plans, reminders, cards, bills)
+        viewModel.setType(PlanType.SALARY)
+        viewModel.setAmount("900")
+        viewModel.save {}
+        assertEquals(true, saved.single().isSalary)
+        assertEquals(12, saved.single().count)
+
+        viewModel.setType(PlanType.OTHER_INCOME)
+        assertEquals(PlanType.OTHER_INCOME, viewModel.plan?.type)
+        assertEquals(1, viewModel.plan?.count)
+    }
+
+    @Test
     fun readsLatinAndPersianDigitsAndSchedulesReminders() {
         val viewModel = PlanEditorViewModel(InstallmentPlan.NEW_ID, plans, reminders, cards, bills)
         viewModel.save {}
